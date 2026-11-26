@@ -219,6 +219,18 @@ Kategori" yang didokumentasikan — tidak berbahaya, tapi tidak dipakai widget.
   **Diverifikasi di form editor 26 Nov 2026:** kedua mitigasi di atas **belum dikerjakan** —
   `Wajib diisi` masih ON dan `Izinkan hanya jenis file tertentu` masih ON (Gambar/PDF/Foto).
   Kuota bukan penyebab: terpakai ~22 MB dari 1 GB. Jawaban masuk: 43 (dari 24 pada 24 Nov).
+- **Daftar server yayasan (Google Sheet "List Domain & Server") tidak bisa dipercaya apa adanya.**
+  Domain `runfornation.my.id` ada di IP `103.147.154.185` → server `lucca.id.domainesia.com`,
+  cPanel di `https://lucca.id.domainesia.com:2083/`. Di tab *Yayasan - Hosting* baris IP itu ada
+  tapi **kolom Url Login / User / Password kosong semua**. Akun induk DomaiNesia tercatat di tab
+  lain, *Login Akun* (email akun yayasan, sengaja tidak ditulis di repo publik) — **dicoba 26 Nov 2026, password di sheet
+  tidak cocok**: "Login Details Incorrect". Password itu dipakai ulang di banyak baris lain
+  (sama persis untuk DomaiNesia & Warnahost, dan jadi wp-admin salah satu domain), jadi kemungkinan
+  besar password lama yang sudah diganti tanpa memperbarui sheet.
+  **Jangan menebak-nebak password di halaman login DomaiNesia** — ada Cloudflare verification dan
+  percobaan gagal berulang bisa mengunci akun. Jalurnya: reset lewat email akun, atau minta ke
+  pemegang akun. Sampai itu beres, `.htaccess` tidak bisa naik dan `/payment` + `/RFNVirtual`
+  tetap 404.
 - **TinyURL tanpa akun bisa kena halaman cek bot Cloudflare** (lihat §4). Jangan dipakai untuk
   link yang disebar ke publik.
 - **`dist.zip` di repo tidak otomatis ikut `npm run build`.** Per 24 Nov 2026 isinya masih build

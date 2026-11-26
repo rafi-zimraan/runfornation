@@ -10,6 +10,28 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-11-26 (malam) — Akses server ternyata tidak ada sama sekali, bukan cuma salah tab
+
+**Temuan.** Mengejar sebab `/payment` & `/RFNVirtual` 404 sejak 20 Nov, akun induk DomaiNesia
+akhirnya ketemu di tab *Login Akun* sheet "List Domain & Server" — tab yang berbeda dari
+*Yayasan - Hosting* yang selama ini dicek (dan yang kolom loginnya kosong). Sempat dilaporkan
+sebagai "sudah ketemu". **Lalu dicoba, dan passwordnya ditolak**: "Login Details Incorrect".
+
+**Jadi masalahnya bukan salah tab, tapi catatannya basi.** Password di sheet itu dipakai ulang
+di banyak baris (identik untuk DomaiNesia & Warnahost, dan jadi wp-admin domain lain), pola khas
+password lama yang sudah diganti tanpa sheet-nya diperbarui.
+
+**Keputusan.** Tidak menebak password lain — halaman login DomaiNesia pakai Cloudflare
+verification, dan percobaan gagal berulang berisiko mengunci akun yang menaungi ~20 domain
+yayasan. Jalurnya: reset lewat email akun (email akun yayasan, sengaja tidak ditulis di repo publik, Rafi belum tentu punya
+aksesnya) atau minta ke pemegangnya. Dinaikkan ke Bang Heri lewat laporan PDF.
+
+**Pelajaran.** Laporan PDF sempat dikirim ulang menyatakan akses "sudah ketemu" sebelum benar-benar
+dicoba login. Catatan yang ada ≠ akses yang berfungsi — verifikasi dulu, baru laporkan selesai.
+Ini pengulangan jebakan yang sama dengan `.htaccess`: "beres di repo" ≠ "beres di server".
+
+---
+
 ### 2026-11-26 — "Ditolak server": upload gagal **setelah** login berhasil, dan di Instagram juga
 
 **Temuan.** Screenshot peserta (WA, 18.03) menunjukkan urutan yang mengoreksi dugaan 20 & 24 Nov:
