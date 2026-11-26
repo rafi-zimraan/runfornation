@@ -206,6 +206,19 @@ Kategori" yang didokumentasikan — tidak berbahaya, tapi tidak dipakai widget.
   Mitigasi yang tidak butuh persetujuan siapa pun: matikan **Wajib diisi**, dan matikan
   **"Izinkan hanya jenis file tertentu"** (filter itu menolak HEIC dari iPhone dan tidak
   melindungi apa pun).
+  **Bukti lapangan 26 Nov 2026 — penyebabnya bukan cuma login.** Screenshot peserta menunjukkan
+  dialog "Sisipkan file" Google **sudah terbuka** (artinya login Google berhasil), file PNG kecil
+  dipilih, lalu muncul toast **"Ditolak server"**. Jadi upload-nya sendiri yang patah, bukan
+  langkah login — menyuruh peserta login duluan **tidak** menyelesaikan masalah.
+  Sebabnya: upload Google Form dijalankan Google Drive lewat **iframe terpisah** yang butuh
+  cookie/session pihak ketiga. In-app browser memblokir atau memisahkan cookie itu, jadi request
+  sampai ke server Drive tanpa token sah → ditolak.
+  **Terjadi di in-app browser Instagram juga, bukan cuma WhatsApp.** Ini penting karena iklan Meta
+  mengarahkan traffic persis lewat sana. Satu-satunya jalan keluar untuk peserta: titik tiga →
+  **"Buka di Chrome"**.
+  **Diverifikasi di form editor 26 Nov 2026:** kedua mitigasi di atas **belum dikerjakan** —
+  `Wajib diisi` masih ON dan `Izinkan hanya jenis file tertentu` masih ON (Gambar/PDF/Foto).
+  Kuota bukan penyebab: terpakai ~22 MB dari 1 GB. Jawaban masuk: 43 (dari 24 pada 24 Nov).
 - **TinyURL tanpa akun bisa kena halaman cek bot Cloudflare** (lihat §4). Jangan dipakai untuk
   link yang disebar ke publik.
 - **`dist.zip` di repo tidak otomatis ikut `npm run build`.** Per 24 Nov 2026 isinya masih build

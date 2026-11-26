@@ -10,6 +10,39 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-11-26 — "Ditolak server": upload gagal **setelah** login berhasil, dan di Instagram juga
+
+**Temuan.** Screenshot peserta (WA, 18.03) menunjukkan urutan yang mengoreksi dugaan 20 & 24 Nov:
+dialog **"Sisipkan file" Google sudah terbuka** — artinya peserta **lolos login Google** — file
+`inbound…png` berukuran kecil dipilih, lalu muncul toast **"Ditolak server"**. Bar browser
+bertuliskan `docs.google.com` dengan subjudul **"Instagram"**, jadi form dibuka dari **in-app
+browser Instagram**, bukan WhatsApp.
+
+**Dua koreksi atas catatan sebelumnya:**
+1. Penyebabnya **bukan** sekadar "login Google sering ditolak di in-app browser". Login bisa
+   berhasil dan upload tetap gagal. Upload Form dijalankan Drive lewat iframe terpisah yang butuh
+   cookie pihak ketiga; in-app browser memisahkan cookie itu, jadi request sampai ke Drive tanpa
+   token sah. Konsekuensinya: saran "login dulu baru isi form" **tidak menyelesaikan apa pun**.
+2. Ini terjadi di **Instagram**, bukan cuma WhatsApp. Penting karena iklan Meta mengarahkan
+   traffic persis lewat in-app browser itu. Jalan keluar satu-satunya untuk peserta: titik tiga →
+   **"Buka di Chrome"**.
+
+**Verifikasi di form editor (26 Nov).** Dua mitigasi yang 24 Nov diserahkan ke Rafi untuk
+langsung dikerjakan **ternyata belum dikerjakan**: `Wajib diisi` masih ON, dan `Izinkan hanya
+jenis file tertentu` masih ON (Gambar/PDF/Foto, maks 1 file, 1 GB). Kuota dicek dan **bukan**
+penyebab — baru ~22 MB terpakai dari 1 GB. Jawaban masuk sudah **43** (dari 24 pada 24 Nov).
+
+**Konsekuensi.** Selama `Wajib diisi` ON, setiap kegagalan upload tetap membatalkan seluruh
+pendaftaran. Dengan 43 jawaban masuk dan iklan jalan, jumlah pendaftar yang hangus di tengah
+jalan tidak terlihat di mana pun — yang gagal tidak meninggalkan baris apa pun di spreadsheet.
+Usulan menghapus pertanyaan upload (ke WA Meli 0853-9366-9366) masih **menunggu Bang Heri**
+sejak 24 Nov.
+
+**Pelajaran.** Mitigasi yang "diserahkan ke Rafi" tanpa dicek ulang = mitigasi yang tidak terjadi.
+Sama persis dengan jebakan `.htaccess` 20–24 Nov: selesai di catatan, tidak selesai di kenyataan.
+
+---
+
 ### 2026-11-24 — Upload bukti transfer menggagalkan pendaftaran, dan `.htaccess` ternyata belum pernah naik
 
 **Temuan 1 — form Virtual Run.** Rafi melaporkan "kebanyakan gagal upload bukti tf". Screenshot
