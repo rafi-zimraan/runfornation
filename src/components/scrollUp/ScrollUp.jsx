@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import "../../App.css";
 
 const ScrollUp = () => {
   useEffect(() => {
@@ -14,8 +13,8 @@ const ScrollUp = () => {
   }, []);
 
   return (
-    <a href="#home" className="scrollup" aria-label="Scroll to top">
-      <i className="uil uil-arrow-up scrollup__icon"></i>
+    <a href="#home" className="scrollup" aria-label="Kembali ke atas">
+      <i className="bx bx-up-arrow-alt"></i>
     </a>
   );
 };

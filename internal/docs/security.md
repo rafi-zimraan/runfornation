@@ -3,7 +3,7 @@
 Dokumen kebijakan keamanan data. Level prioritas: **TINGGI** — project ini menangani data pribadi
 real (NIK, alamat, nomor HP) dari ratusan peserta event, jadi kebocoran bukan risiko teoretis.
 
-Terakhir diperbarui: 2026-07-11.
+Terakhir diperbarui: 2026-12-03 (§9, form pendaftaran di website).
 
 ---
 
@@ -139,3 +139,30 @@ Jika suatu saat ditemukan data sensitif (NIK/no.HP/alamat) benar-benar sempat/se
 - Alur data end-to-end → `blueprint.md`
 - Spesifikasi fungsional widget notifikasi → `frd.md`
 - Checklist QA umum (bukan khusus keamanan) → `TESTING_CHECKLIST.md`
+
+---
+
+## 9. Form Pendaftaran di Website (sejak 2026-12-03)
+
+Website Seru-Seru RUN menerima data pribadi secara langsung, tidak lagi lewat Google Form.
+
+**Yang dikumpulkan:** nama, kategori putra/putri, usia, ukuran jersey (per peserta); nomor WhatsApp,
+email opsional, nama & nomor kontak darurat (per pendaftaran). Nomor kontak, email, usia, dan kontak
+darurat masuk level **Sensitif** (§ 1). NIK, alamat, tanggal lahir, dan golongan darah sengaja tidak
+diminta. Jangan ditambahkan tanpa kebutuhan yang jelas.
+
+**Aturan wajib:**
+
+1. Spreadsheet hasil pendaftaran **tidak boleh** dipublikasikan ke web dan **tidak boleh** dibagikan
+   ke "siapa saja yang memiliki link". Bagikan hanya ke email panitia yang perlu.
+2. URL Apps Script terlihat oleh semua pengunjung, dan itu wajar karena hanya bisa **menambah** data.
+   Jangan pernah membuat `doGet`/`doPost` yang mengembalikan isi sheet: itu sama dengan
+   memublikasikan seluruh data peserta.
+3. Validasi di browser bisa dilewati siapa saja. Setiap kolom baru harus ikut diperiksa di
+   `periksa()` pada `registrasi.gs`.
+4. Isian teks ditulis lewat `aman()` supaya tidak bisa menjadi rumus di Spreadsheet (mis.
+   `=IMPORTXML(...)` yang mengirim data keluar saat panitia membuka sheet).
+5. Facebook Pixel berada di halaman yang sama dengan form. Kalau **Automatic Advanced Matching**
+   aktif di Events Manager, nomor HP dan email peserta (dalam bentuk hash) ikut terkirim ke Meta.
+   Periksa setelan itu, dan jangan menambahkan data peserta ke event pixel.
+6. Saat menguji, pakai data palsu, lalu hapus barisnya dari Spreadsheet.

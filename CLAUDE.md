@@ -1,4 +1,4 @@
-# CLAUDE.md — Run For Nation Website
+# CLAUDE.md — Website Seru-Seru RUN (repo Run For Nation)
 
 Panduan ini membantu AI agent memahami struktur, konvensi, dan konteks project ini.
 File ini fokus ke **kode**. Tiga file pendamping di root menangani sisanya:
@@ -9,19 +9,21 @@ File ini fokus ke **kode**. Tiga file pendamping di root menangani sisanya:
 > aneh; biasanya ada sebabnya. ·
 > **[`AGENTS.md`](AGENTS.md)** — ringkasan aturan keras untuk agent non-Claude.
 
-> Dokumentasi teknis lengkap ada di `internal/docs/`:
-> [`PLAN.md`](internal/docs/PLAN.md) (status & fitur) ·
-> [`blueprint.md`](internal/docs/blueprint.md) (arsitektur) ·
-> [`prd.md`](internal/docs/prd.md) / [`brd.md`](internal/docs/brd.md) / [`frd.md`](internal/docs/frd.md) (requirements) ·
-> [`security.md`](internal/docs/security.md) (**wajib baca — ada insiden keamanan data aktif**) ·
-> [`design.md`](internal/docs/design.md) · [`wireframe.md`](internal/docs/wireframe.md) · [`techstack.md`](internal/docs/techstack.md) · [`roadmap.md`](internal/docs/roadmap.md) ·
-> [`TESTING_CHECKLIST.md`](internal/docs/TESTING_CHECKLIST.md) (checklist test)
+> [`internal/docs/security.md`](internal/docs/security.md) **wajib dibaca** sebelum menyentuh data
+> peserta atau Spreadsheet. File lain di `internal/docs/` (PLAN, blueprint, prd, brd, frd, design,
+> wireframe, techstack, roadmap, TESTING_CHECKLIST) menggambarkan **website Run For Nation yang
+> lama**: arsip, bukan acuan untuk kode sekarang.
 
 ---
 
 ## Ringkasan Project
 
-**Run For Nation: Spirit of Culture 2026** adalah website event Fun Run 5K & 10K yang diselenggarakan di Pontianak & Kubu Raya, Kalimantan Barat. Website ini berfungsi sebagai landing page event: menampilkan informasi event, tabel ukuran jersey, paket harga, form pendaftaran, dan detail pembayaran.
+Sejak **3 Desember 2026** website ini dipakai untuk **Seru-Seru RUN** (5KM, 4 April 2027, Halaman
+Ismuhu Yahya): satu halaman berisi info event, harga tiket, benefit, dan **form pendaftaran milik
+sendiri** yang datanya masuk ke Google Spreadsheet. Tidak ada lagi Google Form di website.
+
+Sebelumnya repo ini berisi landing page **Run For Nation: Spirit of Culture 2026**. Kode terakhirnya
+ada di commit `4c8408d`.
 
 ---
 
@@ -29,14 +31,13 @@ File ini fokus ke **kode**. Tiga file pendamping di root menangani sisanya:
 
 | Layer | Teknologi |
 |---|---|
-| Framework | React 18 + Vite 4 |
-| Routing | React Router DOM v6 |
-| Animasi scroll | AOS (Animate On Scroll) |
-| Typing animation | react-typed |
-| Ikon | Boxicons 2.1.4 + Unicons 4.0.8 |
+| Framework | React 18 + Vite 4 (tanpa router, hanya satu halaman) |
+| Styling | CSS biasa di `src/App.css`, tema terang saja |
+| Ikon | Boxicons 2.1.4 (CDN) |
+| Penyimpanan data | Google Apps Script → Google Spreadsheet |
 | Tracking iklan | Facebook Pixel (ID: `1593896754910524`) |
 | Testing | Vitest + @testing-library/react |
-| Deploy | GitHub Actions → GitHub Pages |
+| Deploy | GitHub Actions → GitHub Pages (bukan domain live, lihat *Deploy*) |
 
 ---
 
@@ -44,124 +45,90 @@ File ini fokus ke **kode**. Tiga file pendamping di root menangani sisanya:
 
 ```
 runfornation/
-├── internal/
-│   └── docs/
-│       ├── PLAN.md                 # Plan & daftar fitur lengkap (sumber kebenaran)
-│       └── TESTING_CHECKLIST.md    # Checklist unit test & manual QA
+├── apps-script/registrasi.gs       # Kode Apps Script + langkah pasang (ditempel ke Spreadsheet)
 ├── src/
-│   ├── App.jsx                     # Root component, routing, Facebook Pixel init
-│   ├── App.css                     # Global styles + CSS variables (dark/light mode)
-│   ├── main.jsx                    # React entry point
-│   ├── assets/
-│   │   ├── Runners/                # Gambar aset (logo, background, size chart)
-│   │   ├── Sun.jsx / Moon.jsx      # SVG icon komponen dark/light toggle
-│   │   └── Sun.svg / Moon.svg
+│   ├── config/event.js             # SEMUA teks, harga, kontak, saklar, dan endpoint
+│   ├── lib/registration.js         # Validasi, payload, kode pendaftaran, pengiriman
+│   ├── lib/registrasi.test.js      # Menguji registrasi.gs dengan Spreadsheet tiruan
+│   ├── App.jsx                     # Susunan halaman, paket terpilih, Facebook Pixel
+│   ├── App.css                     # Seluruh style + variabel warna dari poster
+│   ├── assets/Runners/             # seru-seru-*.webp dipakai; gambar RFN lama tidak dipakai
 │   └── components/
-│       ├── header/Header.jsx       # Navbar + dark/light mode toggle + mobile menu
-│       ├── home/
-│       │   ├── Home.jsx            # Section hero utama
-│       │   ├── Data.jsx            # Teks deskripsi event + animasi react-typed + kartu promo (banner)
-│       │   ├── Social.jsx          # Icon Instagram link
-│       │   └── ScrollDown.jsx      # Animasi scroll down indicator
-│       ├── about/
-│       │   ├── About.jsx           # Section ketentuan pendaftaran (dengan modal)
-│       │   └── Info.jsx            # Info singkat event (cards)
-│       ├── size/Size.jsx           # Tabel ukuran jersey Dewasa & Kids
-│       ├── contact/Contact.jsx     # Form pendataan diri (Google Form iframe) — gated, lihat bagian "Gate Form"
-│       ├── payment/
-│       │   ├── Payments.jsx        # Section paket harga (5K/10K, Early Bird habis → harga Normal jadi utama)
-│       │   └── PaymentDetail.jsx   # Halaman /payment — detail transfer bank + total harga Normal
-│       ├── footer/Footer.jsx       # Footer dengan nav links + credit Griya IT Nusantara
-│       ├── scrollUp/ScrollUp.jsx   # Tombol scroll ke atas
-│       ├── scrollToHash/ScrollToHash.jsx # Smooth scroll ke section via hash URL
-│       └── Toogle.jsx              # Dark/light mode toggle komponen
-│           Toogle.css
-├── index.html                      # HTML template (Boxicons + Unicons CDN)
-├── vite.config.js                  # Vite config (plugin react + vitest config)
-├── package.json
-├── dist/                           # Production build (auto-generated, jangan edit manual)
-├── dist.zip                        # Compressed dist/ untuk upload manual ke hosting
+│       ├── header/Header.jsx       # Navbar + menu mobile
+│       ├── home/Home.jsx           # Hero (#home)
+│       ├── tickets/Tickets.jsx     # Harga tiket (#tiket) + benefit (#benefit)
+│       ├── contact/Contact.jsx     # Section #daftar: form, atau arahan ke WhatsApp
+│       ├── contact/RegistrationForm.jsx  # Form, pesan gagal, dan halaman sukses
+│       ├── footer/Footer.jsx       # Contact person (#kontak) + credit Griya IT Nusantara
+│       └── scrollUp/ScrollUp.jsx   # Tombol ke atas (disembunyikan di HP)
+├── public/.htaccess                # Short link /RFNVirtual + SPA fallback (lihat Deploy)
+├── index.html                      # Judul & deskripsi ditulis manual, tidak ikut config
+├── dist.zip                        # Build untuk upload manual; WAJIB dibuat ulang sebelum dipakai
+├── dist-runfornation-2026.zip      # Arsip website RFN lama (commit 4c8408d), siap upload kalau perlu kembali
 └── .github/workflows/deploy.yml    # CI/CD: build → GitHub Pages
 ```
-
-
----
-
-## Routing
-
-Didefinisikan di `src/App.jsx` menggunakan `createBrowserRouter`:
-
-| Path | Komponen | Keterangan |
-|---|---|---|
-| `/` | `Home + About + Size + Payments + Contact` (dibungkus `Header` + `Footer`) | Halaman utama (one-page) |
-| `/payment` | `PaymentDetail` | Halaman detail pembayaran & konfirmasi WA (query: `?kategori=5K\|10K`) |
 
 ---
 
 ## Fitur Penting & State Kritis
 
-### Toggle Buka/Tutup Pendaftaran
-Satu sumber kebenaran di `src/config/registration.js`:
-```js
-export const IS_REGISTRATION_CLOSED = true; // ubah ke false untuk membuka pendaftaran
-```
-**Status saat ini: pendaftaran DITUTUP.** Cukup ubah satu konstanta ini — tiga tempat ikut berubah:
+### `src/config/event.js`: satu sumber kebenaran
+Harga, tanggal, kontak, ukuran jersey, dan tiga saklar ada di sini. Jangan menulis angka atau nomor
+di komponen.
 
-| Konsumen | Saat `true` |
-|---|---|
-| `payment/Payments.jsx` | CTA jadi tombol disabled "Pendaftaran Ditutup" + banner ucapan terima kasih di atas kartu paket (harga tetap tampil sebagai arsip) |
-| `contact/Contact.jsx` | Pendaftar baru dapat kartu "Pendaftaran Ditutup" + ucapan terima kasih; **peserta yang sudah punya `rfn_reg_unlocked` tetap bisa mengisi form** (supaya yang sudah transfer tidak terblokir) |
-| `registration/RegistrationClosedLayer.jsx` | Layer/overlay sitewide (dirender dari `App.jsx`), muncul sekali per browser — dismissal disimpan di `localStorage` key `rfn_closed_notice_dismissed` |
+| Konstanta | Arti | Status 3 Des 2026 |
+|---|---|---|
+| `IS_REGISTRATION_OPEN` | `false` = form diganti "Pendaftaran ditutup" | `true` |
+| `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **kosong, belum dipasang** |
+| `PAYMENT` | Rekening transfer | BSI 2024232215 a.n. Yahya Organizer (sama dengan RFN, dikonfirmasi Rafi) |
 
-Teks pengumuman & ucapan terima kasih juga ada di `src/config/registration.js`
-(`REGISTRATION_CLOSED_TITLE`, `REGISTRATION_THANKS`, `REGISTRATION_CLOSED_NOTE`) — ubah di sana,
-jangan di komponen.
+- **Endpoint kosong** → di website, form disembunyikan dan peserta diarahkan ke WhatsApp. Di
+  `npm run dev` form tetap tampil dengan peringatan kuning supaya bisa ditinjau.
+- **`PAYMENT` terisi** → halaman sukses menampilkan rekening dan tombol "Kirim Bukti Transfer".
+  Kalau diubah ke `null`, peserta diminta menanyakan pembayaran lewat WhatsApp.
 
-Catatan: halaman `/payment` sengaja **tetap bisa diakses via URL langsung** agar peserta yang sudah
-terlanjur transfer bisa menyelesaikan pendataan diri. Tidak ada lagi link menuju ke sana dari UI.
-⚠️ Di DomaiNesia ini **bergantung pada SPA fallback di `public/.htaccess`** (ditambahkan
-20 Nov 2026). Tanpa file itu di server, `/payment` mengembalikan 404 (lihat `KNOWLEDGE.md` §9).
+### Alur pendaftaran
+`RegistrationForm` → `validateRegistration` → `buildPayload` → `submitRegistration` →
+`doPost` di `registrasi.gs` → tab `Peserta`, **satu baris per peserta**.
 
-### Harga Paket & Status Early Bird
-Harga didefinisikan **terpisah di dua file** (tidak ada shared source) — **selalu ubah keduanya bersamaan**:
-- `src/components/payment/Payments.jsx` → `const PACKAGES = [...]` (field `earlyBird` & `normal` per kategori)
-- `src/components/payment/PaymentDetail.jsx` → `const PRICES = {...}`
+- Server memvalidasi ulang semuanya dan **menghitung harga sendiri**; website tidak mengirim harga.
+- Halaman sukses hanya muncul kalau server menjawab `{ ok: true }`.
+- Kode `SSR-XXXXXX` dibuat di browser. Kirim ulang data yang sama memakai kode yang sama, dan server
+  mengabaikan kode yang sudah tercatat. Itu yang mencegah data dobel saat koneksi putus.
+- Body dikirim sebagai `text/plain`. Jangan diganti `application/json`: browser akan mengirim
+  preflight CORS yang tidak dilayani Apps Script, dan semua pendaftaran gagal.
 
-Status saat ini: **Early Bird sudah habis**. Di `Payments.jsx`, harga Early Bird ditampilkan dicoret dengan badge "Habis"; harga **Normal** yang ditonjolkan (font lebih besar). Di `PaymentDetail.jsx`, total yang harus ditransfer dihitung dari `pkg.normal` (bukan `earlyBird` lagi) — ini krusial karena itu adalah nominal yang dilihat & ditransfer user.
-
-Jika Early Bird dibuka lagi di masa depan, kembalikan logic di `PaymentDetail.jsx` untuk menghitung dari `earlyBird` dan sesuaikan tampilan `Payments.jsx`.
-
-### Gate Form Pendataan Diri (Contact.jsx)
-`Contact.jsx` **tidak lagi** fetch CSV dari Google Sheets untuk cek kuota. Form pendataan diri sekarang adalah Google Form yang di-embed via `<iframe>`, dan **terkunci** sampai user membuka halaman `/payment` minimal satu kali:
-- `PaymentDetail.jsx` menulis `localStorage.setItem("rfn_reg_unlocked", {...})` setiap kali halaman dibuka.
-- `Contact.jsx` membaca key `rfn_reg_unlocked` dari `localStorage` — jika ada & `unlocked: true`, form iframe + tombol konfirmasi WhatsApp ditampilkan; jika tidak, tampil kartu "Form Terkunci" yang mengarahkan ke section Pembayaran.
-- Konfirmasi ke panitia dilakukan via WhatsApp (nomor Meli) setelah user selesai isi form — bukan lagi via embed di awal.
-
-### Widget Notifikasi Pembeli (BuyerFeedToast)
-`src/components/notifications/BuyerFeedToast.jsx`, dirender sitewide dari `App.jsx`. Menampilkan
-toast pojok kiri-bawah "**{Nama}** telah membeli tiket **{Kategori}**", bergantian tiap 5 detik,
-data dari `BUYER_FEED_CSV_URL` (konstanta di file itu). **Status 20 Nov 2026: sudah terisi dan
-diverifikasi aman** — CSV-nya hanya 3 kolom (`Nama Lengkap`, `Pilih Kategori Lari`, `Timestamp`).
-**PENTING:** link CSV yang dipakai di sana **wajib** hanya berisi kolom Nama + Kategori
-dari sheet turunan `Public Feed` — jangan pernah pakai link sheet respons mentah (berisi NIK,
-alamat, no. HP). Lihat `internal/docs/security.md` untuk detail insiden & aturan wajibnya.
+### Mengubah harga, paket, atau ukuran
+Ubah di **dua tempat**: `src/config/event.js` dan `apps-script/registrasi.gs`. `npm test` gagal kalau
+keduanya berbeda. Setelah itu tempel ulang `.gs` ke editor Apps Script dan terbitkan sebagai **Versi
+baru** pada deployment yang sama. Test tidak bisa mengecek langkah terakhir ini.
 
 ### Facebook Pixel
-Diinisialisasi di `src/App.jsx` dalam `useEffect`. Pixel ID: `1593896754910524`. Melacak `PageView` setiap kali website dibuka. Ini digunakan untuk tracking performa iklan Meta/Facebook Ads.
+Diinisialisasi di `src/App.jsx`. Pixel ID `1593896754910524`, sama dengan event Run For Nation.
+Kode hanya mengirim `PageView`. Pixel kini berada di halaman yang sama dengan form berisi data
+pribadi: baca `security.md` §9 sebelum menambah event atau fitur pencocokan data.
 
-### Dark/Light Mode
-Dikendalikan oleh `Toogle.jsx` dengan `data-theme` attribute pada `<body>`. CSS variable didefinisikan di `App.css`.
+### URL lama
+Tidak ada router. Dengan SPA fallback di `.htaccess`, semua path (termasuk `/payment` milik event
+Run For Nation) menampilkan halaman utama.
 
 ---
 
 ## Testing
 
 ```bash
-npm test          # Jalankan seluruh unit test sekali (CI mode)
+npm test            # Jalankan seluruh unit test sekali (CI mode)
 npm run test:watch  # Jalankan test dalam mode watch
 ```
 
-Test ditulis dengan **Vitest + @testing-library/react**, berlokasi di sebelah file yang diuji (`*.test.jsx`). Fokus test saat ini: logic harga (Early Bird habis → Normal), gate form pendataan diri, dan toggle pendaftaran. Checklist lengkap ada di `internal/docs/TESTING_CHECKLIST.md` — centang manual setelah verifikasi.
+| File | Yang dijaga |
+|---|---|
+| `src/lib/registrasi.test.js` | Harga website = server, isi baris Spreadsheet, kiriman ulang, data tidak valid, sheet penuh |
+| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isi & kirim, gagal kirim, ditolak server, tampilan rekening |
+| `src/components/header/Header.test.jsx` | Link menu menunjuk section yang ada, menu mobile |
+
+Spreadsheet di test adalah tiruan. Setelah memasang atau mengubah Apps Script, **kirim satu
+pendaftaran uji sungguhan** dan cek barisnya.
 
 ---
 
@@ -191,7 +158,7 @@ dan untuk mendapat URL publik aset lewat `raw.githubusercontent.com`.
 2. Zip folder `dist/` → jadikan `dist.zip`
 3. Upload & extract ke `public_html/` di DomaiNesia
 
-`public/.htaccess` (short link `/RFNVirtual` + SPA fallback untuk `/payment`) ikut ter-build ke `dist/`. Untuk mengubahnya saja,
+`public/.htaccess` (short link `/RFNVirtual` + SPA fallback) ikut ter-build ke `dist/`. Untuk mengubahnya saja,
 cukup upload file itu. Di File Manager, nyalakan **Show Hidden Files** dan jangan menimpa
 `.htaccess` lain yang sudah ada di server. Detail di `KNOWLEDGE.md` §7.
 
@@ -204,12 +171,17 @@ cukup upload file itu. Di File Manager, nyalakan **Show Hidden Files** dan janga
 - **Backup build** sebelum deploy
 - **Bukan** file khusus untuk iklan — untuk iklan, yang dibutuhkan adalah URL website yang sudah live
 
-Cara generate ulang:
+Cara generate ulang (isi `dist/` harus di akar zip, bukan di dalam folder `dist/`, supaya hasil
+extract di `public_html/` langsung berisi `index.html`):
 ```bash
 npm run build
-# lalu zip folder dist/ secara manual atau via:
-cd /path/ke/project && zip -r dist.zip dist/
+rm -f dist.zip && (cd dist && zip -r ../dist.zip . -x '.DS_Store')
+unzip -l dist.zip | grep htaccess   # harus ada
 ```
+
+**`dist-runfornation-2026.zip`** berisi website Run For Nation 2026 terakhir (commit `4c8408d`,
+identik dengan build ulangnya). Untuk mengembalikan website RFN: upload & extract file itu ke
+`public_html/` dengan cara yang sama. Jangan dibuat ulang dari kode sekarang.
 
 ---
 
@@ -261,17 +233,17 @@ Simpan hasilnya di `~/Downloads/`, bukan di repo. Alasan format ini ada di [`MEM
 
 ## Konvensi Kode
 
-- Semua komponen menggunakan **functional component + React hooks**
-- Styling menggunakan **CSS class** dari `App.css` (BEM-like: `section__title`, `nav__link`) dan **inline style** di komponen yang lebih baru (mis. `Payments.jsx`, `PaymentDetail.jsx`, `Contact.jsx`)
-- Beberapa komponen menggunakan **Tailwind utility class** (Size.jsx)
-- Animasi scroll menggunakan atribut `data-aos` (AOS library)
-- **Tidak ada** global state manager (Redux, Zustand) — state lokal dengan `useState`, dan `localStorage` untuk gate form pendataan diri
+- Semua komponen menggunakan **functional component + React hooks**, state lokal dengan `useState`
+- Styling memakai **class di `App.css`**, bukan inline style. Warna lewat variabel `--pink`,
+  `--plum`, `--yellow`, dst. (diambil dari poster)
+- Teks untuk peserta memakai bahasa Indonesia santai ("kamu")
+- Input minimal 16px, supaya Safari iPhone tidak otomatis zoom
 
 ---
 
 ## Kontak & Info Event
 
-- Instagram: [@runfornation.id](https://www.instagram.com/runfornation.id)
-- WhatsApp Meli (konfirmasi pembayaran & pendataan diri): +62 853-9366-9366
-- Bank transfer: BSI — No. Rek. 2024232215 a.n. Yahya Organizer
+- WhatsApp Pendaftaran Mandiri: 0853-9366-9366 · Pendaftaran Group: 0812-5072-1792
+- Rekening Seru-Seru RUN: **BSI 2024232215 a.n. Yahya Organizer**, sama dengan RFN (dikonfirmasi Rafi 3 Des 2026)
 - Website dibuat oleh: Griya IT Nusantara ([griyaitnusantara.my.id](https://griyaitnusantara.my.id/))
+- Fakta event selengkapnya dan daftar yang belum diputuskan: [`KNOWLEDGE.md`](KNOWLEDGE.md) §10

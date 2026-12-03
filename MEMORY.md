@@ -10,6 +10,59 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-03 (sore) — Rekening, ukuran jersey, dan domain diputuskan
+
+**Keputusan (Rafi).**
+- **Rekening = rekening RFN**, BSI 2024232215 a.n. Yahya Organizer. `PAYMENT` diisi, jadi halaman
+  sukses kini menampilkan rekening dan tombol "Kirim Bukti Transfer".
+- **Ukuran jersey = RFN 2026: M, L, XL** dewasa unisex. S dari Virtual Run dibuang; tidak ada XXL
+  atau ukuran anak walau ada paket Family.
+- **Website menimpa `runfornation.my.id`**, dengan syarat website RFN dizip dulu supaya bisa dipakai
+  lagi sewaktu-waktu.
+
+**Konsekuensi.**
+- `dist-runfornation-2026.zip` = `dist.zip` lama, dibuktikan identik dengan build ulang commit
+  `4c8408d`. `dist.zip` sekarang berisi Seru-Seru RUN.
+- Kalau nanti butuh ukuran lain, ubah `JERSEY_SIZES` di `event.js` **dan** `UKURAN` di
+  `registrasi.gs`, lalu terbitkan Versi baru di Apps Script.
+
+---
+
+### 2026-12-03 — Website dialihkan ke Seru-Seru RUN, Google Form diganti form sendiri
+
+**Keputusan.** Atas permintaan Rafi, isi dan tampilan website diganti mengikuti poster Seru-Seru RUN.
+Google Form dilepas dari website: peserta mengisi data langsung di halaman, dan datanya masuk ke
+Google Spreadsheet lewat Apps Script (`apps-script/registrasi.gs`).
+
+**Alasan pilihan teknis.**
+- **Apps Script**, bukan layanan form pihak ketiga: gratis, data tetap di akun Google panitia, dan
+  Spreadsheet tidak perlu dipublikasikan atau dibagikan (pelajaran insiden 11 Juli).
+- **Bukti transfer lewat WhatsApp**, bukan upload. Upload di Google Form terbukti menggagalkan
+  pendaftaran di browser Instagram & WhatsApp (entri 24 & 26 Nov). Di sini data peserta tersimpan
+  dulu, baru pembayaran diurus, jadi gagal kirim bukti tidak menghilangkan pendaftar.
+- ~~**Rekening dikosongkan.**~~ *(Dicabut sore harinya: Rafi memilih rekening RFN, lihat entri di
+  atas.)* Poster tidak mencantumkannya. Memakai rekening RFN tanpa konfirmasi
+  berisiko uang peserta nyasar.
+- **Data pribadi dikurangi** dari form RFN: tanpa NIK, alamat, tanggal lahir, dan golongan darah.
+  Yang diminta hanya yang dibutuhkan untuk BIB, jersey, dan keadaan darurat.
+- **Satu baris per peserta**, bukan per pendaftaran, supaya rekap jersey tinggal difilter. Di form
+  RFN ukuran pernah tersebar di dua kolom (entri 2 Nov) dan menyulitkan rekap.
+- **Router, AOS, PapaParse, dan react-typed dilepas.** Website tinggal satu halaman, dan celah
+  keamanan `react-router` 6 hanya ditambal di versi 7. Audit dependensi produksi kembali nol.
+- **Tema gelap dilepas.** Identitas posternya pink terang.
+
+**Konsekuensi.**
+- Halaman `/payment`, size chart, ketentuan, widget pembeli, dan layer penutupan RFN tidak ada lagi
+  di kode. Versi terakhirnya di commit `4c8408d`.
+- Begitu versi ini diunggah ke `runfornation.my.id`, peserta RFN yang sudah transfer tapi belum
+  mengisi data harus lewat WhatsApp Meli.
+- Google Form Virtual Run dan short link `/RFNVirtual` **tidak disentuh**.
+- **Belum live dan belum tersambung ke Spreadsheet.** Daftar yang menunggu keputusan ada di
+  [`KNOWLEDGE.md`](KNOWLEDGE.md) §10. Script baru diuji dengan Spreadsheet tiruan, belum di akun
+  Google sungguhan.
+
+---
+
 ### 2026-11-26 (malam) — Akses server ternyata tidak ada sama sekali, bukan cuma salah tab
 
 **Temuan.** Mengejar sebab `/payment` & `/RFNVirtual` 404 sejak 20 Nov, akun induk DomaiNesia
@@ -208,6 +261,9 @@ Laporan tersimpan di `~/Downloads/`, bukan di repo (berisi screenshot & aset non
 ---
 
 ### 2026-11-19 — Pendaftaran event offline ditutup
+
+> **Dicabut 3 Des 2026** bersama pengalihan website ke Seru-Seru RUN (entri teratas): saklar ini,
+> gate `rfn_reg_unlocked`, dan halaman `/payment` sudah tidak ada di kode.
 
 **Keputusan.** `IS_REGISTRATION_CLOSED = true` di `src/config/registration.js`, disertai banner
 ucapan terima kasih dan layer sitewide sekali per browser.

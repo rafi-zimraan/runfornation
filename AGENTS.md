@@ -3,8 +3,9 @@
 Titik masuk untuk semua AI coding agent di repo ini (Claude Code, Codex, Cursor, dsb.).
 Berlaku untuk seluruh isi repo.
 
-Website landing page event **Run For Nation: Spirit of Culture 2026** — React 18 + Vite 4,
-one-page + halaman `/payment`. Bahasa jawaban ke pemilik repo: **Indonesia**.
+Website pendaftaran event **Seru-Seru RUN** (sejak 3 Des 2026; sebelumnya Run For Nation 2026) —
+React 18 + Vite 4, satu halaman, data pendaftaran masuk ke Google Spreadsheet lewat Apps Script.
+Bahasa jawaban ke pemilik repo: **Indonesia**.
 
 ## Baca dulu, sesuai kebutuhan
 
@@ -23,16 +24,15 @@ npm test         # Vitest sekali jalan (CI mode)
 npm run build    # production build ke dist/
 ```
 
-Jalankan `npm test` setelah mengubah harga, status pendaftaran, atau gate form — tiga hal itu
-punya test sendiri.
+Jalankan `npm test` setelah mengubah harga, ukuran jersey, form, atau `apps-script/registrasi.gs`.
 
 ## Aturan yang tidak boleh dilanggar
 
-1. **Harga ada di dua file.** `src/components/payment/Payments.jsx` (`PACKAGES`) dan
-   `src/components/payment/PaymentDetail.jsx` (`PRICES`). Ubah **keduanya**, selalu. Angka ini
-   yang dilihat dan ditransfer peserta.
-2. **Status pendaftaran punya satu saklar:** `src/config/registration.js`. Jangan menambah flag
-   baru di komponen.
+1. **Harga & ukuran jersey ada di dua tempat:** `src/config/event.js` dan
+   `apps-script/registrasi.gs`. Ubah **keduanya**, lalu terbitkan ulang Apps Script sebagai
+   **Versi baru**. Angka ini yang dilihat dan ditransfer peserta.
+2. **Semua teks, kontak, dan saklar pendaftaran ada di `src/config/event.js`.** Jangan menulis angka
+   atau nomor di komponen, dan jangan menambah flag baru di tempat lain.
 3. **Jangan pernah memakai link CSV sheet respons mentah.** Hanya sheet turunan berisi kolom
    publik. Periksa header kolomnya sebelum dipakai. Repo ini punya riwayat kebocoran data nyata.
 4. **Push ≠ live.** Domain `runfornation.my.id` ada di DomaiNesia, bukan GitHub Pages. Perubahan
@@ -43,18 +43,20 @@ punya test sendiri.
 
 ## Hal yang terlihat salah tapi disengaja
 
-- Halaman `/payment` tetap bisa dibuka via URL langsung walau pendaftaran ditutup (untuk peserta
-  yang sudah terlanjur transfer). Di server live ini bergantung pada SPA fallback di
-  `public/.htaccess`. Lihat `KNOWLEDGE.md` §9.
+- `REGISTRATION_ENDPOINT` kosong di `src/config/event.js`: menunggu Spreadsheet & Apps Script dipasang
+  dari akun Google panitia. Jangan diisi dengan tebakan.
+- `PAYMENT` memakai rekening RFN (BSI 2024232215 a.n. Yahya Organizer). Itu disengaja: dikonfirmasi
+  Rafi 3 Des 2026, bukan sisa kode lama.
+- `dist-runfornation-2026.zip` bukan sampah: arsip website RFN untuk dikembalikan sewaktu-waktu.
+- Form tidak tampil di hasil build selama endpoint kosong, tapi tampil di `npm run dev`.
+- Pengiriman form memakai `Content-Type: text/plain`, bukan JSON. Itu syarat Apps Script (CORS).
 - `public/.htaccess` bukan sisa konfigurasi. Isinya short link `/RFNVirtual` ke Google Form
-  Virtual Run dan SPA fallback untuk `/payment`. Jangan dihapus, dan jangan pakai TinyURL
-  sebagai gantinya.
-- Peserta yang punya `rfn_reg_unlocked` di localStorage tetap bisa mengisi form walau pendaftaran
-  ditutup.
+  Virtual Run dan SPA fallback untuk link lama seperti `/payment`. Jangan dihapus, dan jangan pakai
+  TinyURL sebagai gantinya.
 - `public/sizechart-10k-oranye.jpg` tidak dipakai website — hanya agar punya URL publik untuk
   Google Form.
 
-Selengkapnya: `KNOWLEDGE.md` §9.
+Selengkapnya: `KNOWLEDGE.md` §9–§10.
 
 ## Di luar repo
 

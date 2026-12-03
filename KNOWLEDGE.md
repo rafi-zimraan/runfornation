@@ -8,29 +8,30 @@ sesuatu jadi begitu dicatat di [`MEMORY.md`](MEMORY.md).
 > karang.** Angka harga, nomor rekening, dan link form adalah hal yang langsung dilihat dan
 > ditransfer orang; salah satu digit berarti uang nyasar.
 
-Terakhir diverifikasi: **24 November 2026**.
+Terakhir diverifikasi: **24 November 2026** (§1 & §10: **3 Desember 2026**).
 
 ---
 
-## 1. Dua lini yang berjalan bersamaan
+## 1. Tiga lini dalam satu project
 
-Project ini bukan satu produk. Ada dua lini, dan agent sering tertukar:
+Project ini bukan satu produk. Ada tiga lini, dan agent sering tertukar:
 
-| | **A. Event offline** | **B. Virtual Run** |
-|---|---|---|
-| Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K |
-| Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app |
-| Medium | **Website ini** (repo React) | **Google Form saja** — tidak ada kode di repo |
-| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** |
-| Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 |
+| | **A. Event offline RFN** | **B. Virtual Run** | **C. Seru-Seru RUN** |
+|---|---|---|---|
+| Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K | Seru-Seru RUN |
+| Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 4 April 2027 |
+| Medium | Dulu website ini; kode terakhir di commit `4c8408d` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
+| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | Disiapkan, **belum live** |
+| Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 | Single Rp160.000 · Couple Rp310.000 · Family Rp600.000 |
+| Detail | §2 | §3–§4 | §10 |
 
 **Implikasi penting:** permintaan soal "form", "link pendaftaran", "harga", atau "jersey" bisa
-mengarah ke salah satu lini. Pastikan dulu yang mana. Pekerjaan lini B **tidak menyentuh repo ini
+mengarah ke lini mana pun. Pastikan dulu yang mana. Pekerjaan lini B **tidak menyentuh repo ini
 sama sekali** kecuali untuk menitipkan aset gambar (lihat §6).
 
 ---
 
-## 2. Lini A — Event offline (website ini)
+## 2. Lini A — Event offline RFN (arsip sejak 3 Des 2026)
 
 - **Kategori & harga** (Early Bird sudah habis; yang berlaku kolom Normal):
 
@@ -39,11 +40,10 @@ sama sekali** kecuali untuk menitipkan aset gambar (lihat §6).
   | 5K | Rp165.000 | **Rp180.000** |
   | 10K | Rp195.000 | **Rp225.000** |
 
-  Harga ini ada di **dua file** tanpa sumber bersama — `Payments.jsx` (`PACKAGES`) dan
-  `PaymentDetail.jsx` (`PRICES`). **Selalu ubah keduanya.**
+  Halaman harga, `/payment`, dan saklar pendaftarannya sudah dilepas dari kode pada 3 Des 2026.
+  Versi terakhirnya ada di commit `4c8408d`.
 
-- **Status pendaftaran:** DITUTUP. Satu saklar: `src/config/registration.js` →
-  `IS_REGISTRATION_CLOSED = true`.
+- **Status pendaftaran:** DITUTUP.
 - **Pembayaran:** BSI, No. Rek. **2024232215** a.n. **Yahya Organizer**.
 - **Konfirmasi peserta:** WhatsApp **+62 853-9366-9366** (Meli).
 - **Tanggal hari-H:** *tidak tercatat di repo mana pun.* Kalau dibutuhkan, tanya panitia —
@@ -110,8 +110,9 @@ redirect ke form (302, <1 detik). Jangan pakai TinyURL anonim untuk link yang di
 |---|---|---|
 | **Bang Heri** (Heri Khairiansyah Ismuhuyahya) | Direktur — **pengambil keputusan** | Semua keputusan desain/konten/harga naik ke dia. Minta arahannya lewat WhatsApp + laporan PDF (lihat `MEMORY.md`). |
 | **Rafi Zimraan** | Yang mengerjakan | Pemilik repo & akun Google form. |
-| **Meli** | Admin peserta | WA 0853-9366-9366, menerima konfirmasi transfer kedua lini. |
-| **Yahya Organizer** | Pemilik rekening | Nama di rekening BSI 2024232215. |
+| **Meli** | Admin peserta | WA 0853-9366-9366, menerima konfirmasi transfer lini A & B. Di poster Seru-Seru RUN nomor ini = **Pendaftaran Mandiri**. |
+| **Wildan** | Kontak panitia | WA 0812-5072-1792 (nama dari README lama). Di poster Seru-Seru RUN nomor ini = **Pendaftaran Group**. |
+| **Yahya Organizer** | Pemilik rekening | Nama di rekening BSI 2024232215, dipakai lini A, B, dan C. |
 | **Griya IT Nusantara** | Pembuat website | Credit di footer, `griyaitnusantara.my.id`. |
 
 ---
@@ -123,6 +124,9 @@ redirect ke form (302, <1 detik). Jangan pakai TinyURL anonim untuk link yang di
 - `~/Downloads/Banner Header Google Form RFN Virtual Run.png` — banner 1600×400, dipakai sebagai
   header kedua Google Form dan header laporan PDF.
 - `~/Downloads/Alur Pendaftaran Virtual Run/` — alur A–Z (PDF + 4 JPG) & laporan 19 Nov 2026.
+- `~/Downloads/WhatsApp Image 2026-12-03 at 08.09.46.jpeg` — poster Seru-Seru RUN (1080×1350).
+  Logo, foto race pack, dan ikon website **dipotong dari file ini** karena file desain aslinya
+  tidak ada. Kalau desainer punya logo asli, ganti `src/assets/Runners/seru-seru-logo.webp`.
 - `public/sizechart-10k-oranye.jpg` — **di dalam repo**, tapi bukan untuk website: file ini
   di-commit supaya punya URL publik (`raw.githubusercontent.com`) untuk disisipkan ke Google Form.
 
@@ -140,7 +144,7 @@ sudah tayang hanya karena CI hijau.
 
 **`.htaccess`** (sejak 20 Nov 2026) ada di `public/.htaccess` dan ikut ter-copy ke `dist/` saat
 build. Isinya (1) pengalihan short link `/RFNVirtual` → Google Form Virtual Run, dan (2) SPA
-fallback supaya route React seperti `/payment` bisa dibuka lewat URL langsung. Untuk mengganti
+fallback supaya path apa pun (mis. link `/payment` lama) menampilkan website, bukan 404. Untuk mengganti
 tujuan link, edit file itu lalu upload ulang **file itu saja** ke `public_html/`. Di File Manager
 DomaiNesia, nyalakan **Show Hidden Files** dulu: file berawalan titik tersembunyi, dan kalau di
 server sudah ada `.htaccess`, gabungkan isinya. Jangan menimpanya begitu saja.
@@ -158,20 +162,24 @@ dibaca sebelum menyentuh apa pun yang berbau CSV/Sheets**).
 Aturan praktis yang tidak bisa ditawar:
 1. CSV yang dipakai di kode **hanya boleh** sheet turunan berisi kolom publik — tidak pernah sheet
    respons mentah.
-2. Setiap kolom baru di Google Form dianggap **Sensitif** sampai dinyatakan sebaliknya.
+2. Setiap kolom baru di Google Form atau form website dianggap **Sensitif** sampai dinyatakan
+   sebaliknya.
 3. Sebelum memakai link CSV apa pun, **periksa dulu header kolomnya.**
 
 **Status `BuyerFeedToast.jsx` (diverifikasi 20 Nov 2026):** `BUYER_FEED_CSV_URL` sudah terisi dan
 **aman** — CSV-nya hanya 3 kolom: `Nama Lengkap`, `Pilih Kategori Lari`, `Timestamp` (1.100 baris).
 Remediasi insiden Juli sudah dijalankan. Kolom `Timestamp` adalah tambahan di luar "Nama +
 Kategori" yang didokumentasikan — tidak berbahaya, tapi tidak dipakai widget.
+**Dilepas 3 Des 2026:** widget ini tidak ada di website Seru-Seru RUN. Sheet `Public Feed` (berisi
+nama ±1.100 peserta) tidak lagi dipakai kode mana pun, jadi publikasinya boleh dicabut.
 
 ---
 
 ## 9. Jebakan yang sudah pernah menggigit
 
-- **Harga di dua tempat.** `Payments.jsx` dan `PaymentDetail.jsx`. Ubah satu saja = peserta
-  melihat harga A tapi diminta transfer harga B.
+- **Harga di dua tempat.** Sejak 3 Des 2026: `src/config/event.js` (yang dilihat peserta) dan
+  `apps-script/registrasi.gs` (yang dicatat sebagai tagihan). `npm test` gagal kalau isinya beda,
+  tapi **tidak tahu** apakah `.gs` yang baru sudah ditempel dan diterbitkan di Apps Script.
 - **Google Forms, menu Indonesia:** jenis file **"Gambar" = Google Drawing**. Untuk
   screenshot/foto peserta, pilih **"Foto"**.
 - **Upload gambar lokal ke Google Form via browser otomatis: tidak bisa** (picker dalam iframe,
@@ -183,7 +191,8 @@ Kategori" yang didokumentasikan — tidak berbahaya, tapi tidak dipakai widget.
   sejak size M untuk 5K habis. Saat merekap, gabungkan keduanya.
 - **Kolom "Ukuran Jersey" kosong untuk peserta Medal Only** di rekap Virtual Run — itu normal,
   bukan data rusak.
-- **Halaman `/payment` sengaja masih bisa dibuka lewat URL langsung** walau pendaftaran ditutup,
+- **(Hanya untuk versi RFN; halaman ini dihapus di versi Seru-Seru RUN, 3 Des 2026.)**
+  **Halaman `/payment` sengaja masih bisa dibuka lewat URL langsung** walau pendaftaran ditutup,
   supaya peserta yang terlanjur transfer bisa menyelesaikan pendataan. Jangan "dirapikan".
   **⚠️ Tapi per 20 Nov 2026, di server live `runfornation.my.id/payment` mengembalikan 404.**
   DomaiNesia tidak punya aturan SPA fallback (semua path ke `index.html`), jadi route React
@@ -238,3 +247,46 @@ Kategori" yang didokumentasikan — tidak berbahaya, tapi tidak dipakai widget.
   `public_html/` = menayangkan build lama dan 404-nya tetap ada, padahal terasa seperti sudah
   diperbaiki. **Selalu `npm run build` lalu zip ulang sebelum upload**, dan verifikasi dengan
   `unzip -l dist.zip | grep htaccess` — `.htaccess` berawalan titik, paling mudah hilang.
+- **Sejak 3 Des 2026 `dist.zip` berisi Seru-Seru RUN.** Build website RFN terakhir disimpan di
+  `dist-runfornation-2026.zip`. Jangan tertukar saat upload.
+
+---
+
+## 10. Lini C — Seru-Seru RUN (website ini)
+
+Sumber: poster yang dikirim Rafi 3 Des 2026.
+
+- **Event:** Seru-Seru RUN, "Run, Smile, Repeat". 5KM, **4 April 2027**, Halaman Ismuhu Yahya.
+- **Harga tiket:** Single (1 orang) **Rp160.000** · Couple (2 orang) **Rp310.000** ·
+  Family (4 orang) **Rp600.000**.
+- **Benefit:** jersey eksklusif, finisher medal, race bib, refreshment, doorprize menarik.
+- **Kontak:** 0853-9366-9366 (Pendaftaran Mandiri) · 0812-5072-1792 (Pendaftaran Group).
+
+**Pendaftaran:** form di website → Apps Script → tab `Peserta` di Google Spreadsheet. Langkah pasang
+ada di bagian atas `apps-script/registrasi.gs`. Bukti transfer dikirim lewat WhatsApp, bukan diupload.
+
+**Data yang diminta:** nama, kategori putra/putri, usia, dan ukuran jersey per peserta; nomor
+WhatsApp, email (opsional), dan kontak darurat per pendaftaran. **Tidak** meminta NIK, alamat,
+tanggal lahir, atau golongan darah seperti form RFN.
+
+**Belum ada atau belum diputuskan (jangan dikarang):**
+
+| Hal | Keadaan per 3 Des 2026 |
+|---|---|
+| Spreadsheet & URL Apps Script | Belum dibuat. `REGISTRATION_ENDPOINT` masih kosong |
+| Jam mulai, batas & kuota pendaftaran, batas usia, ketentuan | Tidak ada di poster |
+
+**Sudah diputuskan Rafi (3 Des 2026, sore):**
+
+| Hal | Keputusan |
+|---|---|
+| Rekening transfer | **BSI 2024232215 a.n. Yahya Organizer**, sama dengan lini A & B |
+| Ukuran jersey | **M, L, XL** dewasa unisex, sama dengan jersey RFN 2026. Tidak ada S, XXL, atau ukuran anak |
+| Alamat website | **Menimpa `runfornation.my.id`.** Website RFN diarsipkan dulu di `dist-runfornation-2026.zip` |
+
+**Jebakan Apps Script:**
+- Setelah mengubah `.gs`: **Kelola deployment → Edit → Versi baru**. "Deployment baru" membuat URL
+  baru, dan website tetap mengirim ke URL lama.
+- Akses harus **"Siapa saja"**. Pilihan "Siapa saja yang memiliki Akun Google" membuat semua kiriman
+  gagal, karena browser peserta dialihkan ke halaman login.
+- Spreadsheet baru hanya punya 1.000 baris. Script menambah baris sendiri; jangan dihapus bagian itu.
