@@ -10,6 +10,27 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-05 — Seru-Seru RUN live; akses data dikunci; riwayat git dibersihkan sebelum push
+
+**Keputusan (Rafi).** "Kalau hasil pengisian Single, Couple, dan Family sudah benar, push", lalu
+"push dan deploy" dan membuka cPanel DomaiNesia untuk diakses.
+
+**Yang dilakukan.**
+- Uji lewat browser: Single `SSR-36HVEC`, Couple `SSR-Q7L67K`, Family `SSR-EG5AD7` (bukti PNG, JPG,
+  PDF). 7 baris & 3 file cocok dengan isian. **Data uji ini sengaja dibiarkan** untuk dicek Rafi;
+  hapus (nama berawalan "UJI CROSSCHECK") sebelum pendaftaran dipromosikan.
+- Spreadsheet & folder bukti sempat diatur "Siapa saja yang memiliki link dapat melihat" (oleh
+  Rafi saat membagikan ke Bang Heri). Diubah ke **Dibatasi**; Bang Heri &
+  `ismuhuyahyafunrun@gmail.com` tetap Editor.
+- Repo ternyata **publik**. Link Spreadsheet/folder tidak ditulis di repo, dan email akun induk
+  DomaiNesia dihapus dari dua commit dokumentasi 26 Nov yang belum pernah di-push (riwayat ditulis
+  ulang: `4c8408d` → `ed5d8d9`). `main` lalu di-fast-forward dan di-push.
+- Deploy ke `public_html/runfornation` (bukan `public_html/`), `.htaccess` server digabung. Detail
+  di `KNOWLEDGE.md` §7.
+
+**Alasan.** Spreadsheet berisi NIK dan folder berisi bukti transfer (level Kritis, `security.md`);
+link "siapa saja" + repo publik = data peserta bisa dibaca siapa pun yang menemukan link-nya.
+
 ### 2026-12-04 — Bukti transfer diunggah di form ke Drive; Spreadsheet terpasang
 
 **Keputusan (Rafi).** "Harus ada bukti tf nya", dan form harus "terhubung ke Google Drive untuk
@@ -126,7 +147,7 @@ benefit, pendaftaran, dan footer disusun ulang. Rancangan yang sama dibuat di ka
 
 **Konsekuensi.**
 - `dist-runfornation-2026.zip` = `dist.zip` lama, dibuktikan identik dengan build ulang commit
-  `4c8408d`. `dist.zip` sekarang berisi Seru-Seru RUN.
+  `ed5d8d9`. `dist.zip` sekarang berisi Seru-Seru RUN.
 - Kalau nanti butuh ukuran lain, ubah `JERSEY_SIZES` di `event.js` **dan** `UKURAN` di
   `registrasi.gs`, lalu terbitkan Versi baru di Apps Script.
 
@@ -159,7 +180,7 @@ Google Spreadsheet lewat Apps Script (`apps-script/registrasi.gs`).
 
 **Konsekuensi.**
 - Halaman `/payment`, size chart, ketentuan, widget pembeli, dan layer penutupan RFN tidak ada lagi
-  di kode. Versi terakhirnya di commit `4c8408d`.
+  di kode. Versi terakhirnya di commit `ed5d8d9`.
 - Begitu versi ini diunggah ke `runfornation.my.id`, peserta RFN yang sudah transfer tapi belum
   mengisi data harus lewat WhatsApp Meli.
 - Google Form Virtual Run dan short link `/RFNVirtual` **tidak disentuh**.

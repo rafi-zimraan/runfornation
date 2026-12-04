@@ -23,7 +23,7 @@ Ismuhu Yahya): satu halaman berisi info event, harga tiket, benefit, dan **form 
 sendiri** yang datanya masuk ke Google Spreadsheet. Tidak ada lagi Google Form di website.
 
 Sebelumnya repo ini berisi landing page **Run For Nation: Spirit of Culture 2026**. Kode terakhirnya
-ada di commit `4c8408d`.
+ada di commit `ed5d8d9`.
 
 ---
 
@@ -71,7 +71,7 @@ runfornation/
 ├── public/.htaccess                # Short link /RFNVirtual + SPA fallback (lihat Deploy)
 ├── index.html                      # Judul & deskripsi ditulis manual, tidak ikut config
 ├── dist.zip                        # Build untuk upload manual; WAJIB dibuat ulang sebelum dipakai
-├── dist-runfornation-2026.zip      # Arsip website RFN lama (commit 4c8408d), siap upload kalau perlu kembali
+├── dist-runfornation-2026.zip      # Arsip website RFN lama (commit ed5d8d9), siap upload kalau perlu kembali
 └── .github/workflows/deploy.yml    # CI/CD: build → GitHub Pages
 ```
 
@@ -182,33 +182,39 @@ dan untuk mendapat URL publik aset lewat `raw.githubusercontent.com`.
 
 **Manual — inilah yang membuat perubahan live:**
 1. Jalankan `npm run build`
-2. Zip folder `dist/` → jadikan `dist.zip`
-3. Upload & extract ke `public_html/` di DomaiNesia
+2. Zip isi `dist/` **tanpa** `.htaccess`:
+   `(cd dist && zip -r ../deploy.zip . -x '.DS_Store' -x '.htaccess')`
+3. cPanel DomaiNesia → File Manager → **`public_html/runfornation`** → Upload → Extract → buang zip-nya.
 
-`public/.htaccess` (short link `/RFNVirtual` + SPA fallback) ikut ter-build ke `dist/`. Untuk mengubahnya saja,
-cukup upload file itu. Di File Manager, nyalakan **Show Hidden Files** dan jangan menimpa
-`.htaccess` lain yang sudah ada di server. Detail di `KNOWLEDGE.md` §7.
+> ⚠️ Document root `runfornation.my.id` adalah **`public_html/runfornation`**. `public_html` sendiri
+> adalah website utama universitas, dan folder lain di dalamnya milik situs lain. Jangan pernah
+> mengekstrak ke `public_html/`.
+
+`.htaccess` di server berisi aturan paksa HTTPS + blok PHP buatan cPanel, **ditambah** isi
+`public/.htaccess` (short link `/RFNVirtual` + SPA fallback) sejak 5 Des 2026. Kalau
+`public/.htaccess` berubah, tempel perubahan itu ke bagian bawah file di server; jangan menimpa
+seluruh file. Di File Manager, nyalakan **Show Hidden Files**. Detail di `KNOWLEDGE.md` §7.
 
 ---
 
 ## dist.zip — Untuk Apa?
 
 `dist.zip` adalah hasil kompres dari folder `dist/` (production build). Digunakan untuk:
-- **Upload manual ke hosting** (cPanel, Niagahoster, Hostinger, dsb.) — extract lalu taruh di `public_html/`
+- **Upload manual ke hosting** — extract di `public_html/runfornation` (lihat *Deploy*)
 - **Backup build** sebelum deploy
 - **Bukan** file khusus untuk iklan — untuk iklan, yang dibutuhkan adalah URL website yang sudah live
 
 Cara generate ulang (isi `dist/` harus di akar zip, bukan di dalam folder `dist/`, supaya hasil
-extract di `public_html/` langsung berisi `index.html`):
+extract di `public_html/runfornation` langsung berisi `index.html`):
 ```bash
 npm run build
 rm -f dist.zip && (cd dist && zip -r ../dist.zip . -x '.DS_Store')
 unzip -l dist.zip | grep htaccess   # harus ada
 ```
 
-**`dist-runfornation-2026.zip`** berisi website Run For Nation 2026 terakhir (commit `4c8408d`,
+**`dist-runfornation-2026.zip`** berisi website Run For Nation 2026 terakhir (commit `ed5d8d9`,
 identik dengan build ulangnya). Untuk mengembalikan website RFN: upload & extract file itu ke
-`public_html/` dengan cara yang sama. Jangan dibuat ulang dari kode sekarang.
+`public_html/runfornation` dengan cara yang sama (lewati `.htaccess`-nya). Jangan dibuat ulang dari kode sekarang.
 
 ---
 

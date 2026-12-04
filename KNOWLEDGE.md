@@ -20,7 +20,7 @@ Project ini bukan satu produk. Ada tiga lini, dan agent sering tertukar:
 |---|---|---|---|
 | Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K | Seru-Seru RUN |
 | Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 4 April 2027 |
-| Medium | Dulu website ini; kode terakhir di commit `4c8408d` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
+| Medium | Dulu website ini; kode terakhir di commit `ed5d8d9` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
 | Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | Disiapkan, **belum live** |
 | Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 | Single Rp160.000 · Couple Rp310.000 · Family Rp600.000 |
 | Detail | §2 | §3–§4 | §10 |
@@ -41,7 +41,7 @@ sama sekali** kecuali untuk menitipkan aset gambar (lihat §6).
   | 10K | Rp195.000 | **Rp225.000** |
 
   Halaman harga, `/payment`, dan saklar pendaftarannya sudah dilepas dari kode pada 3 Des 2026.
-  Versi terakhirnya ada di commit `4c8408d`.
+  Versi terakhirnya ada di commit `ed5d8d9`.
 
 - **Status pendaftaran:** DITUTUP.
 - **Pembayaran:** BSI, No. Rek. **2024232215** a.n. **Yahya Organizer**.
@@ -145,9 +145,19 @@ sudah tayang hanya karena CI hijau.
 **`.htaccess`** (sejak 20 Nov 2026) ada di `public/.htaccess` dan ikut ter-copy ke `dist/` saat
 build. Isinya (1) pengalihan short link `/RFNVirtual` → Google Form Virtual Run, dan (2) SPA
 fallback supaya path apa pun (mis. link `/payment` lama) menampilkan website, bukan 404. Untuk mengganti
-tujuan link, edit file itu lalu upload ulang **file itu saja** ke `public_html/`. Di File Manager
-DomaiNesia, nyalakan **Show Hidden Files** dulu: file berawalan titik tersembunyi, dan kalau di
-server sudah ada `.htaccess`, gabungkan isinya. Jangan menimpanya begitu saja.
+tujuan link, edit baris itu di `.htaccess` server (jangan menimpa seluruh file). Di File Manager
+DomaiNesia, nyalakan **Show Hidden Files** dulu: file berawalan titik tersembunyi.
+
+**Fakta server (dicek langsung di cPanel 5 Des 2026):**
+- Document root `runfornation.my.id` = **`public_html/runfornation`**. `public_html` = website utama
+  universitas; folder lain di dalamnya (daycare, pondok, kuttab, UMI, dst.) milik situs lain.
+  Semua catatan lama di file ini yang menyebut "upload ke `public_html/`" maksudnya folder ini.
+- `.htaccess` di folder itu berisi paksa HTTPS + blok PHP buatan cPanel. Pada 5 Des 2026 isi
+  `public/.htaccess` **ditambahkan di bawahnya**; versi sebelumnya disimpan sebagai
+  `.htaccess.bak-2026-12-05` (tidak bisa dibuka dari luar).
+- Deploy Seru-Seru RUN pertama: 5 Des 2026 dini hari, lewat cPanel yang dibuka Rafi. Dicek dengan
+  `curl`: `/` 200 (judul Seru-Seru RUN), http → https 301, `/RFNVirtual` 302 ke form Virtual Run,
+  `/payment` 200, form tampil tanpa arahan WhatsApp.
 
 ---
 

@@ -4,7 +4,7 @@
 
 Website pendaftaran Seru-Seru RUN. Peserta mengisi data langsung di halaman, dan datanya masuk ke
 Google Spreadsheet panitia lewat Google Apps Script. Sebelum 3 Desember 2026 repo ini berisi website
-Run For Nation 2026 (commit terakhir: `4c8408d`).
+Run For Nation 2026 (commit terakhir: `ed5d8d9`).
 
 ## Menjalankan
 
