@@ -3,7 +3,7 @@
 Dokumen kebijakan keamanan data. Level prioritas: **TINGGI** — project ini menangani data pribadi
 real (NIK, alamat, nomor HP) dari ratusan peserta event, jadi kebocoran bukan risiko teoretis.
 
-Terakhir diperbarui: 2026-12-04 (§9: bukti transfer kini diunggah di form dan disimpan di folder Drive privat).
+Terakhir diperbarui: 2026-12-05 (§10: pemeriksaan keamanan setelah website live dan daftar celah yang belum ditutup).
 
 ---
 
@@ -185,3 +185,51 @@ link-nya. Jangan menambah kolom lain tanpa kebutuhan yang jelas.
    bagikan hanya ke panitia yang memeriksa pembayaran, jangan "siapa saja yang memiliki link". Link
    file di kolom "Bukti Transfer" hanya terbuka untuk akun yang diberi akses. Jangan memindahkan
    folder ke Shared Drive atau folder lain yang dibagikan lebih luas.
+
+---
+
+## 10. Pemeriksaan Keamanan setelah Live (2026-12-05)
+
+Dilakukan setelah website Seru-Seru RUN tayang, atas pertanyaan Rafi "sudah ada pengamanannya?".
+Ini pemeriksaan sendiri (kode, server, endpoint live), **bukan audit profesional**.
+
+**Sudah terpasang dan dicek langsung:**
+- Spreadsheet dan folder bukti transfer: akses umum **Dibatasi**. Editor hanya Bang Heri dan akun
+  panitia Fun Run. Keduanya sempat "Siapa saja yang memiliki link" saat dibagikan, diubah 5 Des.
+- `doGet` hanya menjawab teks status. Tidak ada jalan membaca isi sheet dari luar (§9 aturan 2).
+- `periksa()` memeriksa ulang semua isian, harga dihitung server, `aman()` mencegah rumus, kode
+  `SSR-` mencegah baris dobel, dan `LockService` mencegah dua kiriman menulis bersamaan.
+- Repo publik bersih dari link/ID Spreadsheet, folder, Apps Script, dan email akun (dicek `git grep`).
+- Website: HTTPS dipaksa + HSTS, file berawalan titik di server tidak bisa diunduh, halaman sukses
+  tidak menampilkan NIK.
+
+**Belum dikerjakan, urut prioritas.** Rafi membaca daftar ini 5 Des ("okey good") dan meminta
+dicatat; perbaikannya **belum** diminta. Jangan menganggapnya sudah selesai.
+
+1. **Anti-spam di Apps Script.** Belum ada pembatas jumlah kiriman maupun penangkal bot, dan file
+   bukti hanya dicek dari jenis yang *diaku* browser, bukan isinya. Dampak: kiriman palsu massal
+   mengisi sheet dengan data sampah dan memakan kuota Drive akun pemilik (15 GB, dipakai bersama
+   Gmail). Uang tetap aman karena setiap pendaftaran "Belum dicek" sampai transfer dicocokkan.
+   Rencana: kolom jebakan (honeypot) di form, batas kiriman per 10 menit lewat `CacheService`, dan
+   pemeriksaan tanda awal file (JPG/PNG/WebP/HEIC/PDF) di `periksa()`. Setelah itu tempel ulang
+   `.gs`, terbitkan **Versi baru**, uji satu kiriman, hapus barisnya.
+2. **Publikasi CSV sheet `Public Feed` milik event RFN masih aktif.** Isinya nama, kategori, dan
+   waktu daftar ±1.100 peserta RFN (tanpa NIK/HP). Widget yang memakainya sudah tidak ada, jadi
+   tidak ada lagi alasan terbuka (§1: nama = Terbatas). Link-nya tertanam di bundle JS lama di
+   `public_html/runfornation/assets` (build Agustus–Oktober 2026) dan di riwayat git, jadi menghapus
+   file saja tidak cukup. Rencana: pemilik sheet respons RFN → File → Bagikan → Publikasikan ke web →
+   **Hentikan publikasi**; lalu buang tiga bundle lama itu dari server. Bundle November
+   (`index-14afe93d.js`) beserta CSS dan banner pasangannya dibiarkan dulu, karena browser yang
+   masih menyimpan halaman RFN lama memuatnya.
+3. **Header keamanan website baru HSTS.** Rencana: `X-Frame-Options: SAMEORIGIN`,
+   `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` lewat
+   `.htaccess` (repo + server, digabung; `KNOWLEDGE.md` §7). Content-Security-Policy belum: Pixel,
+   Google Fonts, dan Boxicons harus didaftarkan dulu supaya halaman tidak rusak.
+4. **Automatic Advanced Matching Pixel `1593896754910524` belum pernah dicek** (§9 aturan 5).
+   Hanya bisa dari akun Meta Rafi: Events Manager → Pixel → Setelan → matikan.
+5. **Akun Google pemilik Spreadsheet memegang semua NIK peserta.** Pastikan verifikasi 2 langkah
+   aktif. Logout dari cPanel setelah setiap deploy.
+
+**Pelajaran:** mengekstrak build baru di cPanel tidak menghapus file lama di `assets/`. Bundle lama
+tetap bisa diunduh siapa saja, termasuk link yang sudah tidak dipakai kode. Setelah mengganti
+website, periksa isi `assets/` di server.

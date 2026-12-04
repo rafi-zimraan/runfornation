@@ -10,7 +10,9 @@ File ini fokus ke **kode**. Tiga file pendamping di root menangani sisanya:
 > **[`AGENTS.md`](AGENTS.md)** — ringkasan aturan keras untuk agent non-Claude.
 
 > [`internal/docs/security.md`](internal/docs/security.md) **wajib dibaca** sebelum menyentuh data
-> peserta atau Spreadsheet. File lain di `internal/docs/` (PLAN, blueprint, prd, brd, frd, design,
+> peserta atau Spreadsheet. §10 berisi celah keamanan yang **belum** ditutup (per 5 Des 2026).
+> Repo ini **publik**: jangan menulis link/ID Spreadsheet, folder bukti, Apps Script, atau email ke
+> file mana pun di repo. File lain di `internal/docs/` (PLAN, blueprint, prd, brd, frd, design,
 > wireframe, techstack, roadmap, TESTING_CHECKLIST) menggambarkan **website Run For Nation yang
 > lama**: arsip, bukan acuan untuk kode sekarang.
 
@@ -194,6 +196,10 @@ dan untuk mendapat URL publik aset lewat `raw.githubusercontent.com`.
 `public/.htaccess` (short link `/RFNVirtual` + SPA fallback) sejak 5 Des 2026. Kalau
 `public/.htaccess` berubah, tempel perubahan itu ke bagian bawah file di server; jangan menimpa
 seluruh file. Di File Manager, nyalakan **Show Hidden Files**. Detail di `KNOWLEDGE.md` §7.
+
+Tampilan belum berubah setelah upload? Cek server dulu (`curl -s https://runfornation.my.id/ | grep
+title`). Kalau server sudah benar, itu cache browser: **Cmd+Shift+R**, jangan upload ulang
+(`KNOWLEDGE.md` §7). Ekstrak tidak menghapus file lama di `assets/` server (`security.md` §10).
 
 ---
 

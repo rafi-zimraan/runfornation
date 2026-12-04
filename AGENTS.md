@@ -14,7 +14,7 @@ Bahasa jawaban ke pemilik repo: **Indonesia**.
 | [`CLAUDE.md`](CLAUDE.md) | Struktur kode, konvensi, perintah, cara kerja fitur | **Selalu**, sebelum mengubah kode |
 | [`KNOWLEDGE.md`](KNOWLEDGE.md) | Fakta event: harga, link, form, orang, hosting, jebakan | Sebelum menyentuh angka, link, atau konten |
 | [`MEMORY.md`](MEMORY.md) | Keputusan bertanggal + alasannya | Saat sesuatu terlihat aneh/tidak efisien — biasanya ada alasannya |
-| [`internal/docs/security.md`](internal/docs/security.md) | Kebijakan data pribadi + riwayat insiden nyata | **Wajib** sebelum menyentuh CSV / Google Sheets / data peserta |
+| [`internal/docs/security.md`](internal/docs/security.md) | Kebijakan data pribadi + riwayat insiden nyata; §10 = celah yang belum ditutup | **Wajib** sebelum menyentuh CSV / Google Sheets / data peserta |
 
 ## Perintah
 
@@ -36,23 +36,27 @@ Jalankan `npm test` setelah mengubah harga, ukuran jersey, form, atau `apps-scri
 3. **Jangan pernah memakai link CSV sheet respons mentah.** Hanya sheet turunan berisi kolom
    publik. Periksa header kolomnya sebelum dipakai. Repo ini punya riwayat kebocoran data nyata.
 4. **Push ≠ live.** Domain `runfornation.my.id` ada di DomaiNesia, bukan GitHub Pages. Perubahan
-   baru tayang setelah `dist/` diupload manual. Jangan melaporkan sesuatu sudah live tanpa itu.
+   baru tayang setelah `dist/` diupload manual ke **`public_html/runfornation`** (bukan
+   `public_html`: itu website universitas). Jangan melaporkan sesuatu sudah live tanpa itu.
 5. **Jangan mengarang angka, tanggal, nomor rekening, atau link.** Kalau tidak ada di
    `KNOWLEDGE.md` atau di kode — tanya.
 6. **`dist/` dan `dist.zip` hasil build** — jangan diedit manual.
+7. **Repo ini publik di GitHub.** Jangan menulis link/ID Spreadsheet, folder bukti transfer,
+   project Apps Script, email pribadi, atau kredensial ke file mana pun di repo.
 
 ## Hal yang terlihat salah tapi disengaja
 
-- `REGISTRATION_ENDPOINT` kosong di `src/config/event.js`: menunggu Spreadsheet & Apps Script dipasang
-  dari akun Google panitia. Jangan diisi dengan tebakan.
+- `REGISTRATION_ENDPOINT` di `src/config/event.js` berisi URL `/exec` Apps Script yang terlihat publik.
+  Itu wajar: endpoint hanya bisa menambah data, tidak membaca (`security.md` §9).
 - `PAYMENT` memakai rekening RFN (BSI 2024232215 a.n. Yahya Organizer). Itu disengaja: dikonfirmasi
   Rafi 3 Des 2026, bukan sisa kode lama.
 - `dist-runfornation-2026.zip` bukan sampah: arsip website RFN untuk dikembalikan sewaktu-waktu.
-- Form tidak tampil di hasil build selama endpoint kosong, tapi tampil di `npm run dev`.
+- Kalau endpoint dikosongkan, form di hasil build diganti arahan WhatsApp, tapi tetap tampil di
+  `npm run dev` (tanpa kotak peringatan, atas permintaan Rafi).
 - Pengiriman form memakai `Content-Type: text/plain`, bukan JSON. Itu syarat Apps Script (CORS).
 - `public/.htaccess` bukan sisa konfigurasi. Isinya short link `/RFNVirtual` ke Google Form
-  Virtual Run dan SPA fallback untuk link lama seperti `/payment`. Jangan dihapus, dan jangan pakai
-  TinyURL sebagai gantinya.
+  Virtual Run, SPA fallback untuk link lama seperti `/payment`, dan `Cache-Control: no-cache` untuk
+  `.html`. Jangan dihapus, dan jangan pakai TinyURL sebagai gantinya.
 - `public/sizechart-10k-oranye.jpg` tidak dipakai website — hanya agar punya URL publik untuk
   Google Form.
 

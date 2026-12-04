@@ -300,6 +300,12 @@ Apps Script ke folder Drive; link file-nya masuk kolom "Bukti Transfer" di baris
   URL `/exec`-nya ada di `REGISTRATION_ENDPOINT` (`src/config/event.js`).
 - Uji sungguhan 4 Des 2026 23.58 WIB: kiriman dari `npm run dev` masuk (kode `SSR-U2RU6M`, 20 kolom
   terisi, foto masuk folder). Baris uji lalu dihapus dan fotonya dipindah ke Sampah Drive.
+- **Akses (5 Des 2026):** Spreadsheet dan folder sama-sama akses umum **Dibatasi**. Pemilik = akun
+  pribadi Rafi; Editor = Bang Heri dan akun panitia Fun Run. Email-nya sengaja tidak ditulis di sini.
+- **Data uji 5 Des 2026 masih ada:** 7 baris bernama "UJI CROSSCHECK …" (kode `SSR-36HVEC`,
+  `SSR-Q7L67K`, `SSR-EG5AD7`) dan 3 file bukti uji. Dibiarkan untuk dicek Rafi & Bang Heri; **hapus
+  sebelum pendaftaran dipromosikan.**
+- **Keamanan:** yang sudah terpasang dan celah yang belum ditutup ada di `security.md` §10.
 
 **Bentuk form:** meniru Google Form RFN, diisi bagian demi bagian: Paket → Data peserta (satu bagian
 per orang) → Kontak & darurat → Pembayaran (rekening + unggah bukti) → Periksa & kirim. Family = 8
@@ -321,8 +327,10 @@ ikuti dia, atau minta screenshot halaman edit form-nya.
 
 **Belum ada atau belum diputuskan (jangan dikarang):**
 
-| Hal | Keadaan per 3 Des 2026 |
+| Hal | Keadaan (per 3 Des 2026 kecuali disebut lain) |
 |---|---|
+| Pengerasan keamanan: anti-spam, publikasi CSV RFN, header keamanan, Pixel AAM, 2FA | **Belum dikerjakan** (5 Des 2026). Daftar, urutan, dan rencananya di `security.md` §10 |
+| Petugas pemeriksa bukti transfer & kolom Status Bayar | Belum ditentukan. Ditanyakan ke Bang Heri lewat laporan 5 Des 2026 |
 | Teks "Pernyataan Tanggung Jawab Peserta" | Teks asli form RFN tidak tersimpan di repo maupun sheet. Teks sementara ada di `PARTICIPANT_STATEMENT` (`src/config/event.js`): **minta panitia memeriksa** |
 | Jam mulai, batas & kuota pendaftaran, batas usia, ketentuan | Tidak ada di poster |
 | Tambahan desain di luar poster: hitung mundur H-xx, nama hari "Minggu", harga per orang + label "Paling hemat" di Family | Dibuat 3 Des 2026 tanpa diminta. Rafi menilai desainnya "overall bagus" tanpa menolak satu pun, tapi belum disetujui secara khusus. Intro 3 langkah sudah diganti form per bagian |

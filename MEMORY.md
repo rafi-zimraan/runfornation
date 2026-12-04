@@ -10,6 +10,27 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-05 — Pemeriksaan keamanan setelah live: data terkunci, anti-spam belum ada
+
+**Pemicu.** Rafi: "sudah ada pengamanannya / cybersecurity, kan?", lalu setelah membaca hasilnya:
+"okey good, masukkan ke brain project".
+
+**Keputusan.** Hasilnya **dicatat dulu** di `internal/docs/security.md` §10. Perbaikannya belum
+diminta, jadi jangan dianggap sudah dikerjakan.
+
+**Alasan urutan prioritas di §10.**
+- Anti-spam paling atas: alamat endpoint pasti terlihat di kode website, dan satu skrip saja cukup
+  untuk mengisi sheet dengan sampah serta menghabiskan kuota Drive akun pribadi Rafi.
+- CSV RFN kedua: isinya hanya nama + kategori (Terbatas), tapi tujuannya (widget "pembeli terbaru")
+  sudah hilang bersama website RFN.
+- Header keamanan ketiga: risikonya kecil karena form tidak punya aksi berbahaya yang bisa dipicu
+  lewat clickjacking.
+
+**Temuan yang tidak terduga.** Ekstrak build di cPanel tidak menghapus file lama di `assets/`.
+Tiga bundle JS dari Agustus–Oktober masih bisa diunduh dan memuat link CSV `Public Feed` RFN.
+Bundle November sengaja dibiarkan karena browser dengan cache halaman RFN lama masih memuatnya
+(lihat juga catatan cache di `KNOWLEDGE.md` §7).
+
 ### 2026-12-05 — Seru-Seru RUN live; akses data dikunci; riwayat git dibersihkan sebelum push
 
 **Keputusan (Rafi).** "Kalau hasil pengisian Single, Couple, dan Family sudah benar, push", lalu
