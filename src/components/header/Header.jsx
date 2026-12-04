@@ -16,7 +16,7 @@ const Header = () => {
   return (
     <header className="header">
       <nav className="nav container" aria-label="Navigasi utama">
-        <a href="#home" onClick={close}>
+        <a href="#home" className="nav__brand" onClick={close}>
           <img src={LogoImg} alt={EVENT.name} className="nav__logo" width="800" height="422" />
         </a>
 
@@ -30,7 +30,7 @@ const Header = () => {
           ))}
         </ul>
 
-        <a href="#daftar" className="btn btn--yellow nav__cta" onClick={close}>
+        <a href="#daftar" className="btn btn--primary btn--sm nav__cta" onClick={close}>
           Daftar
         </a>
         <button

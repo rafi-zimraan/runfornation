@@ -8,7 +8,7 @@ sesuatu jadi begitu dicatat di [`MEMORY.md`](MEMORY.md).
 > karang.** Angka harga, nomor rekening, dan link form adalah hal yang langsung dilihat dan
 > ditransfer orang; salah satu digit berarti uang nyasar.
 
-Terakhir diverifikasi: **24 November 2026** (§1 & §10: **3 Desember 2026**).
+Terakhir diverifikasi: **24 November 2026** (§1: **3 Desember 2026**; §10: **4 Desember 2026**).
 
 ---
 
@@ -261,20 +261,54 @@ Sumber: poster yang dikirim Rafi 3 Des 2026.
   Family (4 orang) **Rp600.000**.
 - **Benefit:** jersey eksklusif, finisher medal, race bib, refreshment, doorprize menarik.
 - **Kontak:** 0853-9366-9366 (Pendaftaran Mandiri) · 0812-5072-1792 (Pendaftaran Group).
+- **Desain website:** arah "Race Day Pop" (3 Des 2026). Kanvas Claude Design (privat, milik Rafi),
+  artboard Desktop & HP: https://claude.ai/artifact/GtCwuah8GtsGZkQQeLn4iD. Kanvas itu salinan
+  visual; kode di repo yang berlaku, dan keduanya tidak saling memperbarui.
 
-**Pendaftaran:** form di website → Apps Script → tab `Peserta` di Google Spreadsheet. Langkah pasang
-ada di bagian atas `apps-script/registrasi.gs`. Bukti transfer dikirim lewat WhatsApp, bukan diupload.
+**Pendaftaran:** form di website → Apps Script → tab `Peserta` di Google Spreadsheet, satu baris per
+peserta (20 kolom, terakhir "Bukti Transfer"). Langkah pasang ada di bagian atas
+`apps-script/registrasi.gs`. **Bukti transfer wajib diunggah di form** (sejak 4 Des 2026) dan disimpan
+Apps Script ke folder Drive; link file-nya masuk kolom "Bukti Transfer" di baris peserta pertama.
 
-**Data yang diminta:** nama, kategori putra/putri, usia, dan ukuran jersey per peserta; nomor
-WhatsApp, email (opsional), dan kontak darurat per pendaftaran. **Tidak** meminta NIK, alamat,
-tanggal lahir, atau golongan darah seperti form RFN.
+**Tempat data (terpasang & diuji 4–5 Des 2026, semua di akun Google pribadi Rafi):**
+- Spreadsheet "Pendaftaran Seru-Seru RUN 2027", tab `Peserta` (tab `Sheet1` kosong, sisa sheet baru,
+  boleh dihapus). Cari judulnya di Google Drive Rafi.
+- Folder Drive "Bukti Transfer - Seru-Seru RUN" di Drive Saya. Nama file:
+  `SSR-XXXXXX - Nama Peserta Pertama.jpg`.
+- **Link & ID keduanya sengaja tidak ditulis di repo**: repo ini publik di GitHub, dan isinya NIK
+  serta bukti transfer (`security.md` §9).
+- Apps Script "Pendaftaran Seru-Seru RUN" (terikat ke Spreadsheet, buka lewat Ekstensi → Apps Script).
+  Deployment "Website Seru-Seru RUN v1" (Aplikasi web, jalankan sebagai: Saya, akses: Siapa saja).
+  URL `/exec`-nya ada di `REGISTRATION_ENDPOINT` (`src/config/event.js`).
+- Uji sungguhan 4 Des 2026 23.58 WIB: kiriman dari `npm run dev` masuk (kode `SSR-U2RU6M`, 20 kolom
+  terisi, foto masuk folder). Baris uji lalu dihapus dan fotonya dipindah ke Sampah Drive.
+
+**Bentuk form:** meniru Google Form RFN, diisi bagian demi bagian: Paket → Data peserta (satu bagian
+per orang) → Kontak & darurat → Pembayaran (rekening + unggah bukti) → Periksa & kirim. Family = 8
+bagian, Single = 5.
+
+**Data yang diminta** (sama dengan pertanyaan Google Form RFN 2026, sejak 3 Des 2026 malam):
+- per peserta: nama lengkap, NIK, tanggal lahir (DD-MM-YYYY), jenis kelamin, ukuran jersey;
+- per pendaftaran: nomor WhatsApp, email, alamat domisili, nama + nomor WhatsApp + hubungan kontak
+  darurat, nama club lari (opsional), pernyataan tanggung jawab, persetujuan data.
+
+Pertanyaan RFN yang **tidak** dipakai: golongan darah (Rafi: "ini enggak usah"), cabang outlet dan jersey lengan panjang (khusus Boedjang Group), usia
+(dihitung server dari tanggal lahir pada hari lomba), kategori 5K/10K (diganti paket). Data ini kini
+memuat NIK: baca `security.md` §9.
+
+**Acuan pertanyaan:** Rafi menunjuk form `1ZRpwDEb…` ("intinya samakan seperti ini"). Form itu sudah
+ditutup dan dimiliki akun Google lain, jadi isinya tidak bisa dibaca dari sini; daftar di atas
+diambil dari baris judul sheet respons varian Boedjang Group. Kalau Rafi menunjuk perbedaan lain,
+ikuti dia, atau minta screenshot halaman edit form-nya.
 
 **Belum ada atau belum diputuskan (jangan dikarang):**
 
 | Hal | Keadaan per 3 Des 2026 |
 |---|---|
-| Spreadsheet & URL Apps Script | Belum dibuat. `REGISTRATION_ENDPOINT` masih kosong |
+| Teks "Pernyataan Tanggung Jawab Peserta" | Teks asli form RFN tidak tersimpan di repo maupun sheet. Teks sementara ada di `PARTICIPANT_STATEMENT` (`src/config/event.js`): **minta panitia memeriksa** |
 | Jam mulai, batas & kuota pendaftaran, batas usia, ketentuan | Tidak ada di poster |
+| Tambahan desain di luar poster: hitung mundur H-xx, nama hari "Minggu", harga per orang + label "Paling hemat" di Family | Dibuat 3 Des 2026 tanpa diminta. Rafi menilai desainnya "overall bagus" tanpa menolak satu pun, tapi belum disetujui secara khusus. Intro 3 langkah sudah diganti form per bagian |
+| Isi baru kartu harga: label "Hemat RpX" (selisih dengan beli Single satu per satu) dan jumlah jersey/medali/bib per paket | Dibuat 3 Des 2026 malam saat Rafi meminta kartu harga "diperbagus". Angkanya dihitung dari harga di config; belum disetujui secara khusus |
 
 **Sudah diputuskan Rafi (3 Des 2026, sore):**
 
@@ -283,6 +317,9 @@ tanggal lahir, atau golongan darah seperti form RFN.
 | Rekening transfer | **BSI 2024232215 a.n. Yahya Organizer**, sama dengan lini A & B |
 | Ukuran jersey | **M, L, XL** dewasa unisex, sama dengan jersey RFN 2026. Tidak ada S, XXL, atau ukuran anak |
 | Alamat website | **Menimpa `runfornation.my.id`.** Website RFN diarsipkan dulu di `dist-runfornation-2026.zip` |
+| Isi & bentuk form (malam) | **Mengikuti Google Form RFN**, termasuk NIK. Mencabut keputusan pagi yang sengaja tidak meminta NIK, alamat, tanggal lahir, dan golongan darah |
+| Golongan darah (malam, setelahnya) | **Tidak ditanyakan.** Rafi: "ini enggak usah, intinya samakan seperti [Google Form RFN]" |
+| Animasi (malam) | Rafi minta Beranda diberi animasi ("munculkan animation graphic") dan kartu harga diperbagus. Wujudnya ada di kode (`App.css`, blok HERO & HARGA TIKET) |
 
 **Jebakan Apps Script:**
 - Setelah mengubah `.gs`: **Kelola deployment → Edit → Versi baru**. "Deployment baru" membuat URL
@@ -290,3 +327,7 @@ tanggal lahir, atau golongan darah seperti form RFN.
 - Akses harus **"Siapa saja"**. Pilihan "Siapa saja yang memiliki Akun Google" membuat semua kiriman
   gagal, karena browser peserta dialihkan ke halaman login.
 - Spreadsheet baru hanya punya 1.000 baris. Script menambah baris sendiri; jangan dihapus bagian itu.
+- Izin pertama kali (Jalankan `siapkanSheet`): jendela izin Google muncul sebagai **pop-up**. Kalau
+  log eksekusi berputar terus tanpa jendela, pop-up-nya diblokir Chrome atau belum dijawab. Pilih
+  akun pemilik Spreadsheet → Lanjutan → Buka (tidak aman) → Izinkan. Hanya pemilik akun yang bisa
+  menekannya; agent tidak boleh.

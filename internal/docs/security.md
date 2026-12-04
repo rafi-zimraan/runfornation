@@ -3,7 +3,7 @@
 Dokumen kebijakan keamanan data. Level prioritas: **TINGGI** — project ini menangani data pribadi
 real (NIK, alamat, nomor HP) dari ratusan peserta event, jadi kebocoran bukan risiko teoretis.
 
-Terakhir diperbarui: 2026-12-03 (§9, form pendaftaran di website).
+Terakhir diperbarui: 2026-12-04 (§9: bukti transfer kini diunggah di form dan disimpan di folder Drive privat).
 
 ---
 
@@ -146,15 +146,25 @@ Jika suatu saat ditemukan data sensitif (NIK/no.HP/alamat) benar-benar sempat/se
 
 Website Seru-Seru RUN menerima data pribadi secara langsung, tidak lagi lewat Google Form.
 
-**Yang dikumpulkan:** nama, kategori putra/putri, usia, ukuran jersey (per peserta); nomor WhatsApp,
-email opsional, nama & nomor kontak darurat (per pendaftaran). Nomor kontak, email, usia, dan kontak
-darurat masuk level **Sensitif** (§ 1). NIK, alamat, tanggal lahir, dan golongan darah sengaja tidak
-diminta. Jangan ditambahkan tanpa kebutuhan yang jelas.
+**Yang dikumpulkan** (mengikuti Google Form RFN 2026, permintaan Rafi 3 Des 2026 malam):
+- per peserta: nama, **NIK**, tanggal lahir (usia saat lomba dihitung server), jenis kelamin,
+  ukuran jersey;
+- per pendaftaran: nomor WhatsApp, email, alamat domisili, nama & nomor kontak darurat beserta
+  hubungannya, nama club lari (opsional), centang pernyataan tanggung jawab dan persetujuan data.
+
+NIK masuk level **Kritis**; nomor HP, alamat, tanggal lahir, dan kontak darurat level **Sensitif**
+(§ 1). Versi pagi 3 Des sengaja tidak meminta NIK, alamat, tanggal lahir, dan golongan darah;
+keputusan itu dicabut supaya datanya sama dengan RFN, kecuali golongan darah yang lalu dihapus
+Rafi karena tidak diperlukan. Sejak 4 Des 2026 **bukti transfer diunggah di form** (permintaan Rafi)
+dan disimpan Apps Script ke folder Drive "Bukti Transfer - Seru-Seru RUN"; sheet hanya menyimpan
+link-nya. Jangan menambah kolom lain tanpa kebutuhan yang jelas.
 
 **Aturan wajib:**
 
 1. Spreadsheet hasil pendaftaran **tidak boleh** dipublikasikan ke web dan **tidak boleh** dibagikan
-   ke "siapa saja yang memiliki link". Bagikan hanya ke email panitia yang perlu.
+   ke "siapa saja yang memiliki link". Bagikan hanya ke email panitia yang perlu. Karena berisi NIK,
+   jangan mengirim file atau unduhan sheet ini ke grup WhatsApp; rekap untuk vendor jersey cukup
+   kolom nama & ukuran.
 2. URL Apps Script terlihat oleh semua pengunjung, dan itu wajar karena hanya bisa **menambah** data.
    Jangan pernah membuat `doGet`/`doPost` yang mengembalikan isi sheet: itu sama dengan
    memublikasikan seluruh data peserta.
@@ -166,3 +176,12 @@ diminta. Jangan ditambahkan tanpa kebutuhan yang jelas.
    aktif di Events Manager, nomor HP dan email peserta (dalam bentuk hash) ikut terkirim ke Meta.
    Periksa setelan itu, dan jangan menambahkan data peserta ke event pixel.
 6. Saat menguji, pakai data palsu, lalu hapus barisnya dari Spreadsheet.
+7. NIK dan tanggal lahir ditulis sebagai **teks** (apostrof dari `aman()`). Jangan mengubah format
+   kolom NIK menjadi angka: Google Sheets akan menampilkannya sebagai 6,17E+15 dan membulatkan digit
+   terakhirnya.
+8. Pesan WhatsApp "Hubungi Panitia" di halaman sukses sengaja hanya berisi kode, nama, paket,
+   dan total. Jangan menambahkan NIK atau data lain ke pesan itu.
+9. Folder bukti transfer (level **Kritis**) harus tetap **privat**, sama seperti Spreadsheet:
+   bagikan hanya ke panitia yang memeriksa pembayaran, jangan "siapa saja yang memiliki link". Link
+   file di kolom "Bukti Transfer" hanya terbuka untuk akun yang diberi akses. Jangan memindahkan
+   folder ke Shared Drive atau folder lain yang dibagikan lebih luas.

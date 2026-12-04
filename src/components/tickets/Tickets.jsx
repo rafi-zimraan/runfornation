@@ -1,58 +1,88 @@
 import React from "react";
-import RacePackImg from "../../assets/Runners/seru-seru-racepack.webp";
 import { BENEFITS, PACKAGES } from "../../config/event";
 import { formatRupiah } from "../../lib/registration";
+import { useReveal } from "../../lib/useReveal";
 
-const Tickets = ({ onSelect }) => (
-  <section className="section tickets" id="tiket">
-    <div className="container tickets__grid">
-      <img
-        src={RacePackImg}
-        alt="Jersey, race bib, dan medali finisher Seru-Seru RUN"
-        className="tickets__img"
-        width="640"
-        height="495"
-        loading="lazy"
-      />
+const perPerson = (p) => p.price / p.people;
+const cheapest = Math.min(...PACKAGES.map(perPerson));
+const single = PACKAGES.find((p) => p.people === 1);
+/** Selisih dengan membeli tiket Single sebanyak jumlah pesertanya. */
+const saving = (p) => (single ? single.price * p.people - p.price : 0);
 
-      <div>
-        <h2 className="section__title">Harga Tiket</h2>
-        <ul className="tickets__list">
-          {PACKAGES.map((p) => (
-            <li key={p.id}>
-              <a
-                href="#daftar"
-                className={`ticket ticket--${p.id}`}
-                onClick={() => onSelect(p.id)}
-              >
-                <span className="ticket__people" aria-hidden="true">
-                  {Array.from({ length: p.people }, (_, i) => (
-                    <i key={i} className="bx bxs-user"></i>
-                  ))}
-                </span>
-                <span className="ticket__text">
-                  <span className="ticket__name">
-                    {p.label} ({p.people} orang)
+/** Jersey, medali, dan bib dihitung per pelari; sisanya ditulis dalam satu baris. */
+const PERKS = BENEFITS.filter((b) => b.perRunner);
+const EXTRAS = BENEFITS.filter((b) => !b.perRunner)
+  .map((b, i) => (i ? b.label.toLowerCase() : b.label))
+  .join(" & ");
+
+const Tickets = ({ onSelect }) => {
+  const [gridRef, reveal] = useReveal();
+
+  return (
+    <section className="section tickets" id="tiket">
+      <div className="container">
+        <header className="section__head">
+          <p className="eyebrow">Harga tiket</p>
+          <h2 className="section__title">Pilih paket larimu</h2>
+          <p className="section__lead">
+            Lari sendiri, berdua, atau sekeluarga. Data setiap pesertanya kamu isi di form
+            pendaftaran.
+          </p>
+        </header>
+
+        <ul ref={gridRef} className={`tickets__grid is-${reveal}`}>
+          {PACKAGES.map((p) => {
+            const best = p.people > 1 && perPerson(p) === cheapest;
+            const hemat = saving(p);
+            return (
+              <li key={p.id} className={`ticket ticket--${p.id}${best ? " ticket--best" : ""}`}>
+                {best && <span className="ticket__badge">Paling hemat</span>}
+                <div className="ticket__head">
+                  <span className="ticket__people" aria-hidden="true">
+                    {Array.from({ length: p.people }, (_, i) => (
+                      <i key={i} className="bx bx-run"></i>
+                    ))}
                   </span>
-                  <span className="ticket__price">{formatRupiah(p.price)}</span>
-                </span>
-                <span className="ticket__cta">Pilih</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+                  <h3 className="ticket__name">{p.label}</h3>
+                  <p className="ticket__count">{p.people} orang</p>
+                </div>
 
-        <div className="benefit" id="benefit">
-          <h3 className="benefit__title">Benefit</h3>
-          <ul className="benefit__list">
-            {BENEFITS.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-        </div>
+                <div className="ticket__body">
+                  <p className="ticket__price">{formatRupiah(p.price)}</p>
+                  <p className="ticket__per">
+                    {p.people > 1 ? `${formatRupiah(perPerson(p))} per orang` : "Untuk 1 pelari"}
+                    {hemat > 0 && <span className="ticket__save">Hemat {formatRupiah(hemat)}</span>}
+                  </p>
+                  <ul className="ticket__perks">
+                    {PERKS.map((b) => (
+                      <li key={b.label}>
+                        <i className={`bx ${b.icon}`} aria-hidden="true"></i>
+                        {p.people} {b.label.toLowerCase()}
+                      </li>
+                    ))}
+                    {EXTRAS && (
+                      <li>
+                        <i className="bx bxs-gift" aria-hidden="true"></i>
+                        {EXTRAS}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+
+                <div className="ticket__tear" aria-hidden="true"></div>
+                <div className="ticket__stub">
+                  <a href="#daftar" className="ticket__cta" onClick={() => onSelect(p.id)}>
+                    Pilih {p.label}
+                    <i className="bx bx-right-arrow-alt" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default Tickets;

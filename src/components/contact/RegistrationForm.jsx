@@ -1,118 +1,408 @@
 import React, { useEffect, useRef, useState } from "react";
-import { CONTACTS, EVENT, GENDERS, JERSEY_SIZES, PACKAGES, PAYMENT, waUrl } from "../../config/event";
 import {
+  CONTACTS,
+  EVENT,
+  GENDERS,
+  JERSEY_SIZES,
+  PACKAGES,
+  PARTICIPANT_STATEMENT,
+  PAYMENT,
+  waUrl,
+} from "../../config/event";
+import {
+  ageOnEventDay,
   buildPayload,
   createCode,
   emptyForm,
+  errorsForStep,
+  formatBirthInput,
   formatRupiah,
   getPackage,
+  getSteps,
+  normalizeNik,
+  parseBirthDate,
+  prepareBukti,
   submitRegistration,
   validateRegistration,
 } from "../../lib/registration";
+import { eventDayName } from "../../lib/eventDate";
+import LogoImg from "../../assets/Runners/seru-seru-logo.webp";
+import Track from "../decor/Track";
+import { CheckQuestion, ChoiceQuestion, FileQuestion, Required, TextQuestion } from "./Question";
+import Success from "./Success";
 
-/** Label + input/select + pesan error yang terhubung untuk pembaca layar. */
-const Field = ({ id, label, error, options, onChange, ...rest }) => {
-  const props = {
-    id,
-    "aria-invalid": !!error,
-    "aria-describedby": error ? `${id}-error` : undefined,
-    onChange: (e) => onChange(e.target.value),
-    ...rest,
+/**
+ * Form pendaftaran bergaya Google Form RFN 2026: banner, lalu bagian demi bagian
+ * (paket → satu bagian per peserta → kontak & darurat → pembayaran → periksa & kirim), dengan
+ * tombol Kembali / Berikutnya dan garis progres.
+ */
+
+const intro = (stepId) => {
+  if (stepId === "paket")
+    return "Satu paket untuk 1, 2, atau 4 pelari. Data setiap pelari diisi di bagian berikutnya.";
+  if (stepId === "kontak")
+    return "Panitia menghubungimu lewat nomor WhatsApp ini. Kontak darurat sebaiknya orang yang tidak ikut berlari.";
+  if (stepId === "bayar")
+    return "Transfer sesuai total ke rekening di bawah, lalu unggah foto atau screenshot bukti transfernya.";
+  if (stepId === "kirim")
+    return "Periksa lagi datanya. Begitu terkirim, kode pendaftaranmu langsung muncul.";
+  return "Isi sesuai KTP. Untuk anak, NIK dan tanggal lahir ada di Kartu Keluarga.";
+};
+
+const Banner = () => (
+  <div className="gform__banner">
+    <Track className="gform__track" />
+    <img className="gform__logo" src={LogoImg} alt={EVENT.name} width="800" height="422" />
+    <ul className="gform__facts">
+      <li className="sticker sticker--yellow">Fun Run {EVENT.distance}</li>
+      <li className="sticker sticker--plum">
+        {eventDayName()}, {EVENT.date}
+      </li>
+    </ul>
+  </div>
+);
+
+const PackageQuestion = ({ paket, onChange }) => (
+  <div className="q">
+    <p className="q__title" id="paket-title">
+      Paket tiket
+      <Required />
+    </p>
+    <div className="pkgs" role="radiogroup" aria-labelledby="paket-title">
+      {PACKAGES.map((p) => (
+        <label key={p.id} className="pkg">
+          <input
+            type="radio"
+            name="paket"
+            value={p.id}
+            checked={paket === p.id}
+            onChange={() => onChange(p.id)}
+          />
+          <span className="pkg__check" aria-hidden="true">
+            <i className="bx bx-check"></i>
+          </span>
+          <span className="pkg__text">
+            <span className="pkg__name">{p.label}</span>
+            <span className="pkg__meta">
+              {p.people} orang
+              {p.people > 1 && ` · ${formatRupiah(p.price / p.people)}/orang`}
+            </span>
+          </span>
+          <span className="pkg__price">{formatRupiah(p.price)}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+);
+
+const PesertaQuestions = ({ index, data, errors, onChange }) => {
+  const id = (key) => `peserta.${index}.${key}`;
+  const born = parseBirthDate(data.tglLahir);
+  return (
+    <>
+      <TextQuestion
+        id={id("nama")}
+        title="Nama lengkap"
+        help="Sesuai KTP atau Kartu Keluarga."
+        value={data.nama}
+        error={errors[id("nama")]}
+        maxLength={100}
+        autoComplete={index === 0 ? "name" : "off"}
+        autoCapitalize="words"
+        onChange={onChange("nama")}
+      />
+      <TextQuestion
+        id={id("nik")}
+        title="NIK"
+        help="16 angka di KTP atau Kartu Keluarga."
+        value={data.nik}
+        error={errors[id("nik")]}
+        inputMode="numeric"
+        autoComplete="off"
+        meta={data.nik && data.nik.length < 16 ? `${data.nik.length} dari 16 angka` : null}
+        onChange={(value) => onChange("nik")(normalizeNik(value))}
+      />
+      <TextQuestion
+        id={id("tglLahir")}
+        title="Tanggal lahir"
+        help={
+          <>
+            Tanggal-bulan-tahun, contoh <span className="nowrap">07-08-1995</span>.
+          </>
+        }
+        placeholder="DD-MM-YYYY"
+        value={data.tglLahir}
+        error={errors[id("tglLahir")]}
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={10}
+        meta={born ? `Usia saat lomba: ${ageOnEventDay(born)} tahun` : null}
+        onChange={(value) => onChange("tglLahir")(formatBirthInput(value))}
+      />
+      <ChoiceQuestion
+        name={id("gender")}
+        title="Jenis kelamin"
+        options={GENDERS}
+        value={data.gender}
+        error={errors[id("gender")]}
+        onChange={onChange("gender")}
+      />
+      <ChoiceQuestion
+        name={id("ukuran")}
+        title="Ukuran jersey"
+        help="Ukuran dewasa, unisex."
+        options={JERSEY_SIZES}
+        value={data.ukuran}
+        error={errors[id("ukuran")]}
+        onChange={onChange("ukuran")}
+      />
+    </>
+  );
+};
+
+const KontakQuestions = ({ form, errors, set }) => {
+  const text = (id) => ({ id, value: form[id], error: errors[id], onChange: set(id) });
+  const phone = { type: "tel", inputMode: "tel", maxLength: 20, placeholder: "08xxxxxxxxxx" };
+  return (
+    <>
+      <TextQuestion
+        {...text("whatsapp")}
+        {...phone}
+        title="Nomor WhatsApp"
+        help="Nomor aktif pendaftar."
+        autoComplete="tel"
+      />
+      <TextQuestion
+        {...text("email")}
+        title="Email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        maxLength={120}
+        placeholder="nama@email.com"
+      />
+      <TextQuestion
+        {...text("alamat")}
+        title="Alamat domisili"
+        help="Jalan, nomor rumah, kelurahan, kecamatan, kota."
+        multiline
+        rows={3}
+        maxLength={300}
+        autoComplete="street-address"
+      />
+      <TextQuestion
+        {...text("daruratNama")}
+        title="Nama kontak darurat"
+        help="Orang yang bisa dihubungi bila terjadi keadaan darurat pada peserta."
+        maxLength={100}
+        autoComplete="off"
+      />
+      <TextQuestion
+        {...text("daruratHp")}
+        {...phone}
+        title="Nomor WhatsApp kontak darurat"
+        autoComplete="off"
+      />
+      <TextQuestion
+        {...text("daruratHubungan")}
+        title="Hubungan dengan kontak darurat"
+        placeholder="Contoh: Ibu, Suami, Kakak"
+        maxLength={50}
+        autoComplete="off"
+      />
+      <TextQuestion
+        {...text("club")}
+        title="Nama club lari"
+        help="Kosongkan kalau tidak ikut club atau komunitas lari."
+        optional
+        maxLength={100}
+        autoComplete="off"
+      />
+    </>
+  );
+};
+
+/** Total + rekening tujuan, dengan tombol salin nomor rekening untuk peserta di HP. */
+const PaymentInfo = ({ pkg }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(PAYMENT.rekening);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Browser menolak akses clipboard: nomornya tetap bisa disalin manual.
+    }
   };
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {options ? (
-        <select {...props}>
-          <option value="">Pilih</option>
-          {options.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
+    <div className="paycard">
+      <p className="paycard__label">
+        Total transfer · {pkg.label} {pkg.people} orang
+      </p>
+      <p className="paycard__total">{formatRupiah(pkg.price)}</p>
+      {PAYMENT ? (
+        <dl className="paycard__bank">
+          <dt>Bank</dt>
+          <dd>{PAYMENT.bank}</dd>
+          <dt>No. rekening</dt>
+          <dd className="paycard__acc">
+            <span className="paycard__num">{PAYMENT.rekening}</span>
+            <button type="button" className="paycard__copy" onClick={copy}>
+              <i className={copied ? "bx bx-check" : "bx bx-copy"} aria-hidden="true"></i>
+              {copied ? "Tersalin" : "Salin"}
+            </button>
+          </dd>
+          <dt>Atas nama</dt>
+          <dd>{PAYMENT.atasNama}</dd>
+        </dl>
       ) : (
-        <input {...props} />
-      )}
-      {error && (
-        <p className="field__error" id={`${id}-error`}>
-          {error}
+        <p className="paycard__ask">
+          Nomor rekening belum tersedia.{" "}
+          <a
+            href={waUrl(CONTACTS[0], `Halo kak, saya mau daftar ${EVENT.name}. Mohon info nomor rekeningnya.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Tanyakan ke panitia lewat WhatsApp
+          </a>
+          .
         </p>
       )}
     </div>
   );
 };
 
-const Success = ({ result, onRestart }) => {
-  const ref = useRef(null);
-  useEffect(() => {
-    ref.current.focus();
-  }, []);
-
-  const pkg = getPackage(result.paket);
-  const text = [
-    `Halo kak, saya sudah mendaftar ${EVENT.name}.`,
-    `Kode: ${result.kode}`,
-    `Nama: ${result.nama}`,
-    `Paket: ${pkg.label} (${pkg.people} orang)`,
-    `Total: ${formatRupiah(pkg.price)}`,
-    PAYMENT ? "Berikut bukti transfer saya." : "Mohon info pembayarannya.",
-  ].join("\n");
-
-  return (
-    <div className="card success" ref={ref} tabIndex={-1} role="status">
-      <h3>Data kamu sudah kami terima</h3>
-      <p>Simpan kode pendaftaran ini:</p>
-      <p className="success__code">{result.kode}</p>
-      <dl className="success__bill">
-        <dt>Paket</dt>
-        <dd>
-          {pkg.label} ({pkg.people} orang)
-        </dd>
-        <dt>Total</dt>
-        <dd>{formatRupiah(pkg.price)}</dd>
-        {PAYMENT && (
-          <>
-            <dt>Transfer ke</dt>
+const Review = ({ form, pkg, onEdit }) => (
+  <div className="review">
+    {form.peserta.slice(0, pkg.people).map((p, i) => {
+      const label = pkg.people > 1 ? `Peserta ${i + 1}` : "Peserta";
+      const born = parseBirthDate(p.tglLahir);
+      return (
+        <div className="review__card" key={i}>
+          <div className="review__head">
+            <h4 className="review__label">{label}</h4>
+            <button
+              type="button"
+              className="review__edit"
+              aria-label={`Ubah data ${label.toLowerCase()}`}
+              onClick={() => onEdit(`peserta.${i}`)}
+            >
+              <i className="bx bx-edit-alt" aria-hidden="true"></i>
+              Ubah
+            </button>
+          </div>
+          <p className="review__name">{p.nama}</p>
+          <dl className="review__list">
+            <dt>NIK</dt>
+            <dd>{p.nik}</dd>
+            <dt>Lahir</dt>
             <dd>
-              {PAYMENT.bank} {PAYMENT.rekening}
-              <br />
-              a.n. {PAYMENT.atasNama}
+              {p.tglLahir}
+              {born && ` (${ageOnEventDay(born)} th)`}
             </dd>
+            <dt>Kelamin</dt>
+            <dd>{p.gender}</dd>
+            <dt>Jersey</dt>
+            <dd>{p.ukuran}</dd>
+          </dl>
+        </div>
+      );
+    })}
+    <div className="review__card review__card--wide">
+      <div className="review__head">
+        <h4 className="review__label">Kontak & darurat</h4>
+        <button
+          type="button"
+          className="review__edit"
+          aria-label="Ubah kontak dan kontak darurat"
+          onClick={() => onEdit("kontak")}
+        >
+          <i className="bx bx-edit-alt" aria-hidden="true"></i>
+          Ubah
+        </button>
+      </div>
+      <dl className="review__list">
+        <dt>WhatsApp</dt>
+        <dd>{form.whatsapp}</dd>
+        <dt>Email</dt>
+        <dd>{form.email}</dd>
+        <dt>Alamat</dt>
+        <dd>{form.alamat}</dd>
+        <dt>Darurat</dt>
+        <dd>
+          {form.daruratNama} ({form.daruratHubungan}), {form.daruratHp}
+        </dd>
+        {form.club.trim() && (
+          <>
+            <dt>Club lari</dt>
+            <dd>{form.club}</dd>
           </>
         )}
       </dl>
-      <p>
-        {PAYMENT
-          ? "Satu langkah lagi: transfer sesuai total, lalu kirim buktinya lewat WhatsApp."
-          : "Satu langkah lagi: minta info pembayaran ke panitia lewat WhatsApp."}
-      </p>
-      <a
-        className="btn btn--wa"
-        href={waUrl(CONTACTS[0], text)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <i className="bx bxl-whatsapp" aria-hidden="true"></i>
-        {PAYMENT ? "Kirim Bukti Transfer" : "Minta Info Pembayaran"}
-      </a>
-      <button type="button" className="btn-text" onClick={onRestart}>
-        Daftarkan peserta lain
-      </button>
     </div>
-  );
-};
+    <div className="review__card review__card--wide">
+      <div className="review__head">
+        <h4 className="review__label">Pembayaran</h4>
+        <button
+          type="button"
+          className="review__edit"
+          aria-label="Ubah bukti transfer"
+          onClick={() => onEdit("bayar")}
+        >
+          <i className="bx bx-edit-alt" aria-hidden="true"></i>
+          Ubah
+        </button>
+      </div>
+      <dl className="review__list">
+        <dt>Total</dt>
+        <dd>{formatRupiah(pkg.price)}</dd>
+        <dt>Bukti</dt>
+        <dd>{form.bukti?.nama}</dd>
+      </dl>
+    </div>
+  </div>
+);
 
 const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [stepIndex, setStepIndex] = useState(0);
+  // Diisi saat menekan "Ubah" di ringkasan: setelah bagian itu beres, langsung kembali ke ringkasan.
+  const [returnTo, setReturnTo] = useState(null);
   const [sending, setSending] = useState(false);
+  const [buktiBusy, setBuktiBusy] = useState(false);
   const [sendError, setSendError] = useState("");
   const [result, setResult] = useState(null);
   const formRef = useRef(null);
+  const headingRef = useRef(null);
+  const moved = useRef(false);
   // Kirim ulang data yang sama memakai kode yang sama, supaya server tidak
   // mencatat dua kali saat jawaban pertama hilang di jalan.
   const lastAttempt = useRef({ body: "", kode: "" });
 
   const pkg = getPackage(paket);
+  const steps = getSteps(paket);
+  const step = steps[Math.min(stepIndex, steps.length - 1)];
+  const isLast = step.id === "kirim";
+
+  // Paket diganti (termasuk dari kartu harga di atas): mulai lagi dari bagian pertama.
+  useEffect(() => {
+    setStepIndex(0);
+    setReturnTo(null);
+  }, [paket]);
+
+  // Pindah bagian: bawa layar ke awal form dan arahkan pembaca layar ke judul bagian.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    formRef.current?.scrollIntoView({ block: "start" });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [stepIndex]);
+
+  const goTo = (index) => {
+    moved.current = true;
+    setStepIndex(index);
+  };
 
   const clearError = (key) => setErrors(({ [key]: _, ...others }) => others);
 
@@ -121,7 +411,7 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
     clearError(key);
   };
 
-  const setPeserta = (index, key) => (value) => {
+  const setPeserta = (index) => (key) => (value) => {
     setForm((f) => ({
       ...f,
       peserta: f.peserta.map((p, i) => (i === index ? { ...p, [key]: value } : p)),
@@ -129,15 +419,71 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
     clearError(`peserta.${index}.${key}`);
   };
 
+  const pickBukti = async (file) => {
+    setBuktiBusy(true);
+    clearError("bukti");
+    try {
+      const { bukti, error } = await prepareBukti(file);
+      if (error) setErrors((e) => ({ ...e, bukti: error }));
+      else set("bukti")(bukti);
+    } catch (err) {
+      console.error("Bukti transfer tidak terbaca:", err);
+      setErrors((e) => ({ ...e, bukti: "File ini tidak bisa dibaca. Coba pilih foto lain." }));
+    } finally {
+      setBuktiBusy(false);
+    }
+  };
+
+  const focusFirst = (found) => {
+    const key = Object.keys(found)[0];
+    formRef.current.querySelector(`[id="${key}"], [name="${key}"]`)?.focus();
+  };
+
+  const next = () => {
+    const found = errorsForStep(validateRegistration(form, paket), step.id);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      focusFirst(found);
+      return;
+    }
+    if (returnTo !== null) {
+      goTo(returnTo);
+      setReturnTo(null);
+    } else {
+      goTo(stepIndex + 1);
+    }
+  };
+
+  const back = () => {
+    setErrors({});
+    setSendError("");
+    setReturnTo(null);
+    goTo(stepIndex - 1);
+  };
+
+  const edit = (stepId) => {
+    setErrors({});
+    setSendError("");
+    setReturnTo(stepIndex);
+    goTo(steps.findIndex((s) => s.id === stepId));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (sending) return;
+    if (!isLast) {
+      next();
+      return;
+    }
+    if (sending || buktiBusy) return;
 
     const found = validateRegistration(form, paket);
     setErrors(found);
     setSendError("");
     if (Object.keys(found).length) {
-      formRef.current.querySelector(`[id="${Object.keys(found)[0]}"]`)?.focus();
+      // Biasanya sudah tertangkap per bagian. Kalau masih ada, buka bagian pertama yang salah.
+      const target = steps.findIndex((s) => Object.keys(errorsForStep(found, s.id)).length);
+      if (target === stepIndex) focusFirst(found);
+      else goTo(target);
       return;
     }
 
@@ -163,153 +509,165 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
 
   const restart = () => {
     setForm(emptyForm());
+    setErrors({});
     setResult(null);
+    setStepIndex(0);
     document.getElementById("daftar")?.scrollIntoView();
   };
 
-  if (result) return <Success result={result} onRestart={restart} />;
+  const pesertaIndex = step.id.startsWith("peserta.") ? Number(step.id.split(".")[1]) : -1;
 
   return (
-    <form className="card form" onSubmit={handleSubmit} ref={formRef} noValidate>
-      <fieldset disabled={sending}>
-        <legend>Paket tiket</legend>
-        <div className="packages">
-          {PACKAGES.map((p) => (
-            <label key={p.id} className="package">
-              <input
-                type="radio"
-                name="paket"
-                value={p.id}
-                checked={paket === p.id}
-                onChange={() => {
-                  onPaketChange(p.id);
-                  setErrors({});
-                }}
+    <div className="gform">
+      <Banner />
+      {result ? (
+        <Success result={result} onRestart={restart} />
+      ) : (
+        <form className="gform__body" onSubmit={handleSubmit} ref={formRef} noValidate>
+          <div className="gform__progress">
+            <ol className="gform__bar" aria-hidden="true">
+              {steps.map((s, i) => (
+                <li
+                  key={s.id}
+                  className={i < stepIndex ? "is-done" : i === stepIndex ? "is-current" : undefined}
+                />
+              ))}
+            </ol>
+            <p className="gform__pkg">
+              <i className="bx bxs-coupon" aria-hidden="true"></i>
+              {pkg.label} · {formatRupiah(pkg.price)}
+            </p>
+          </div>
+
+          <div className="gform__section">
+            <h3 className="gform__title" ref={headingRef} tabIndex={-1}>
+              <span className="gform__tab">
+                Bagian {stepIndex + 1} dari {steps.length}
+              </span>
+              {step.title}
+            </h3>
+            <p className="gform__intro">{intro(step.id)}</p>
+            <p className="gform__required" aria-hidden="true">
+              * Wajib diisi
+            </p>
+          </div>
+
+          <fieldset className="gform__questions" disabled={sending}>
+            {step.id === "paket" && (
+              <>
+                <PackageQuestion
+                  paket={paket}
+                  onChange={(id) => {
+                    onPaketChange(id);
+                    setErrors({});
+                  }}
+                />
+                <p className="gform__tip">
+                  <i className="bx bxs-id-card" aria-hidden="true"></i>
+                  Siapkan KTP atau Kartu Keluarga setiap peserta. NIK dan tanggal lahir akan
+                  ditanyakan.
+                </p>
+              </>
+            )}
+
+            {pesertaIndex >= 0 && (
+              <PesertaQuestions
+                key={pesertaIndex}
+                index={pesertaIndex}
+                data={form.peserta[pesertaIndex]}
+                errors={errors}
+                onChange={setPeserta(pesertaIndex)}
               />
-              <span className="package__name">{p.label}</span>
-              <span>{p.people} orang</span>
-              <span className="package__price">{formatRupiah(p.price)}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+            )}
 
-      {form.peserta.slice(0, pkg.people).map((p, i) => {
-        const field = (key) => ({
-          id: `peserta.${i}.${key}`,
-          value: p[key],
-          error: errors[`peserta.${i}.${key}`],
-          onChange: setPeserta(i, key),
-        });
-        return (
-          <fieldset key={i} disabled={sending}>
-            <legend>{pkg.people > 1 ? `Peserta ${i + 1}` : "Data peserta"}</legend>
-            <Field
-              {...field("nama")}
-              label="Nama lengkap"
-              maxLength={100}
-              autoComplete={i === 0 ? "name" : "off"}
-            />
-            <div className="form__row">
-              <Field {...field("gender")} label="Kategori" options={GENDERS} />
-              <Field {...field("usia")} label="Usia" inputMode="numeric" maxLength={2} />
-              <Field {...field("ukuran")} label="Ukuran jersey" options={JERSEY_SIZES} />
-            </div>
+            {step.id === "kontak" && <KontakQuestions form={form} errors={errors} set={set} />}
+
+            {step.id === "bayar" && (
+              <>
+                <PaymentInfo pkg={pkg} />
+                <FileQuestion
+                  id="bukti"
+                  title="Bukti transfer"
+                  help="Foto struk, atau screenshot dari m-banking / e-wallet. Nominal dan tanggalnya harus terlihat."
+                  // image/* (bukan daftar jenis): iPhone lalu mengubah foto HEIC jadi JPEG sendiri.
+                  accept="image/*,application/pdf"
+                  file={form.bukti}
+                  busy={buktiBusy}
+                  error={errors.bukti}
+                  onPick={pickBukti}
+                />
+              </>
+            )}
+
+            {isLast && (
+              <>
+                <Review form={form} pkg={pkg} onEdit={edit} />
+                <CheckQuestion
+                  id="pernyataan"
+                  title="Pernyataan tanggung jawab peserta"
+                  checked={form.pernyataan}
+                  error={errors.pernyataan}
+                  onChange={set("pernyataan")}
+                >
+                  {PARTICIPANT_STATEMENT}
+                </CheckQuestion>
+                <CheckQuestion
+                  id="setuju"
+                  title="Persetujuan penggunaan data"
+                  checked={form.setuju}
+                  error={errors.setuju}
+                  onChange={set("setuju")}
+                >
+                  Data di atas benar, dan saya setuju panitia memakainya untuk keperluan{" "}
+                  {EVENT.name}.
+                </CheckQuestion>
+                <p className="gform__total">
+                  <span>
+                    Total {pkg.label} · {pkg.people} orang
+                  </span>
+                  <strong>{formatRupiah(pkg.price)}</strong>
+                </p>
+              </>
+            )}
           </fieldset>
-        );
-      })}
 
-      <fieldset disabled={sending}>
-        <legend>Kontak</legend>
-        <div className="form__row form__row--two">
-          <Field
-            id="whatsapp"
-            label="Nomor WhatsApp"
-            type="tel"
-            autoComplete="tel"
-            maxLength={20}
-            value={form.whatsapp}
-            error={errors.whatsapp}
-            onChange={set("whatsapp")}
-          />
-          <Field
-            id="email"
-            label="Email (opsional)"
-            type="email"
-            autoComplete="email"
-            maxLength={120}
-            value={form.email}
-            error={errors.email}
-            onChange={set("email")}
-          />
-          <Field
-            id="daruratNama"
-            label="Nama kontak darurat"
-            autoComplete="off"
-            maxLength={100}
-            value={form.daruratNama}
-            error={errors.daruratNama}
-            onChange={set("daruratNama")}
-          />
-          <Field
-            id="daruratHp"
-            label="Nomor kontak darurat"
-            type="tel"
-            autoComplete="off"
-            maxLength={20}
-            value={form.daruratHp}
-            error={errors.daruratHp}
-            onChange={set("daruratHp")}
-          />
-        </div>
-      </fieldset>
+          {sendError && (
+            <p className="gform__alert" role="alert">
+              <i className="bx bxs-error-circle" aria-hidden="true"></i>
+              <strong>Data belum terkirim.</strong> {sendError} Isianmu masih ada di halaman ini.
+              Kalau tetap gagal, hubungi{" "}
+              <a
+                href={waUrl(CONTACTS[0], `Halo kak, saya gagal mengirim form pendaftaran ${EVENT.name}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                panitia lewat WhatsApp
+              </a>
+              .
+            </p>
+          )}
 
-      <div className="field">
-        <label className="consent">
-          <input
-            type="checkbox"
-            id="setuju"
-            checked={form.setuju}
-            disabled={sending}
-            aria-invalid={!!errors.setuju}
-            aria-describedby={errors.setuju ? "setuju-error" : undefined}
-            onChange={(e) => set("setuju")(e.target.checked)}
-          />
-          <span>
-            Data di atas benar, dan saya setuju panitia memakainya untuk keperluan {EVENT.name}.
-          </span>
-        </label>
-        {errors.setuju && (
-          <p className="field__error" id="setuju-error">
-            {errors.setuju}
-          </p>
-        )}
-      </div>
-
-      {sendError && (
-        <p className="form__alert" role="alert">
-          <strong>Data belum terkirim.</strong> {sendError} Isianmu masih ada di halaman ini. Kalau
-          tetap gagal, hubungi{" "}
-          <a
-            href={waUrl(CONTACTS[0], `Halo kak, saya gagal mengirim form pendaftaran ${EVENT.name}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            panitia lewat WhatsApp
-          </a>
-          .
-        </p>
+          <div className="gform__nav">
+            {stepIndex > 0 && (
+              <button type="button" className="btn btn--back" onClick={back} disabled={sending}>
+                <i className="bx bx-left-arrow-alt" aria-hidden="true"></i>
+                Kembali
+              </button>
+            )}
+            <button type="submit" className="btn btn--primary btn--next" disabled={sending || buktiBusy}>
+              {isLast
+                ? sending
+                  ? "Mengirim…"
+                  : "Kirim Pendaftaran"
+                : returnTo !== null
+                  ? "Simpan & lihat ringkasan"
+                  : "Berikutnya"}
+              {!isLast && <i className="bx bx-right-arrow-alt" aria-hidden="true"></i>}
+            </button>
+          </div>
+        </form>
       )}
-
-      <div className="form__submit">
-        <p>
-          Total <strong>{formatRupiah(pkg.price)}</strong>
-        </p>
-        <button type="submit" className="btn btn--pink" disabled={sending}>
-          {sending ? "Mengirim…" : "Kirim Pendaftaran"}
-        </button>
-      </div>
-    </form>
+    </div>
   );
 };
 

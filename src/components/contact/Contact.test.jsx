@@ -35,27 +35,66 @@ const Page = (props) => {
   );
 };
 
+let user;
 const reply = (data) => Promise.resolve({ json: () => Promise.resolve(data) });
 const sentBody = (call) => JSON.parse(fetch.mock.calls[call][1].body);
-const submitButton = () => screen.queryByRole("button", { name: "Kirim Pendaftaran" });
-const submit = () => userEvent.click(submitButton());
+const field = (name) => screen.getByRole("textbox", { name });
+const next = () => user.click(screen.getByRole("button", { name: "Berikutnya" }));
+const back = () => user.click(screen.getByRole("button", { name: "Kembali" }));
+const send = () => user.click(screen.getByRole("button", { name: "Kirim Pendaftaran" }));
+const formShown = () => screen.queryByRole("button", { name: "Berikutnya" });
 
-const fillPeserta = async (group, nama) => {
-  await userEvent.type(group.getByLabelText("Nama lengkap"), nama);
-  await userEvent.selectOptions(group.getByLabelText("Kategori"), "Putri");
-  await userEvent.type(group.getByLabelText("Usia"), "27");
-  await userEvent.selectOptions(group.getByLabelText("Ukuran jersey"), "L");
+const fillPeserta = async ({ nama, nik, lahir = "17081995", gender = "Perempuan", ukuran = "L" }) => {
+  await user.type(field("Nama lengkap"), nama);
+  await user.type(field("NIK"), nik);
+  await user.type(field("Tanggal lahir"), lahir);
+  await user.click(screen.getByRole("radio", { name: gender }));
+  await user.click(screen.getByRole("radio", { name: ukuran }));
 };
 
 const fillKontak = async () => {
-  await userEvent.type(screen.getByLabelText("Nomor WhatsApp"), "+62 812-3456-7890");
-  await userEvent.type(screen.getByLabelText("Nama kontak darurat"), "Budi Uji");
-  await userEvent.type(screen.getByLabelText("Nomor kontak darurat"), "081298765432");
-  await userEvent.click(screen.getByRole("checkbox"));
+  await user.type(field("Nomor WhatsApp"), "+62 812-3456-7890");
+  await user.type(field("Email"), "ani@contoh.id");
+  await user.type(field("Alamat domisili"), "Jl. Uji No. 1, Pontianak");
+  await user.type(field("Nama kontak darurat"), "Budi Uji");
+  await user.type(field("Nomor WhatsApp kontak darurat"), "081298765432");
+  await user.type(field("Hubungan dengan kontak darurat"), "Suami");
+};
+
+const uploadBukti = async (name = "bukti.png") => {
+  await user.upload(document.getElementById("bukti"), new File(["isi bukti"], name, { type: "image/png" }));
+  await screen.findByText(name); // FileReader bekerja async
+};
+
+/** Dari awal sampai bagian Pembayaran (paket Single). */
+const toPayment = async () => {
+  await next();
+  await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
+  await next();
+  await fillKontak();
+  await next();
+};
+
+const agree = async () => {
+  await user.click(screen.getByRole("checkbox", { name: /kondisi sehat/ }));
+  await user.click(screen.getByRole("checkbox", { name: /setuju panitia memakainya/ }));
+};
+
+/** Paket Single sampai halaman periksa, lalu centang pernyataan. */
+const completeSingle = async (nama = "Ani Uji") => {
+  await next();
+  await fillPeserta({ nama, nik: "6171010101900001" });
+  await next();
+  await fillKontak();
+  await next();
+  await uploadBukti();
+  await next();
+  await agree();
 };
 
 beforeEach(() => {
   payment.value = null;
+  user = userEvent.setup();
   Element.prototype.scrollIntoView = vi.fn(); // tidak ada di jsdom
   vi.stubGlobal("fetch", vi.fn());
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -68,102 +107,223 @@ afterEach(() => {
 describe("Kapan form tampil", () => {
   it("di website tanpa endpoint: form disembunyikan, peserta diarahkan ke WhatsApp", () => {
     render(<Page endpoint="" />);
-    expect(submitButton()).toBeNull();
+    expect(formShown()).toBeNull();
     expect(screen.getByRole("link", { name: "Pendaftaran Mandiri" }).href).toContain(
       "wa.me/6285393669366"
     );
   });
 
-  it("di npm run dev tanpa endpoint: form tampil dengan peringatan belum tersambung", () => {
+  it("di npm run dev tanpa endpoint: form tetap tampil untuk ditinjau, tanpa kotak peringatan", () => {
     render(<Page endpoint="" isPreview />);
-    expect(submitButton()).toBeInTheDocument();
-    expect(screen.getByText(/belum tersambung ke Spreadsheet/)).toBeInTheDocument();
+    expect(formShown()).toBeInTheDocument();
+    expect(screen.queryByText(/belum tersambung ke Spreadsheet/)).toBeNull();
   });
 
   it("saat pendaftaran ditutup: form tidak tampil walau endpoint ada", () => {
     render(<Page isOpen={false} isPreview />);
     expect(screen.getByText("Pendaftaran ditutup")).toBeInTheDocument();
-    expect(submitButton()).toBeNull();
+    expect(formShown()).toBeNull();
   });
 });
 
-describe("Mengisi dan mengirim", () => {
-  it("form kosong tidak dikirim dan fokus pindah ke kolom pertama yang salah", async () => {
+describe("Bagian demi bagian", () => {
+  it("bagian peserta yang kosong tidak bisa dilewati, fokus pindah ke kolom pertama yang salah", async () => {
     render(<Page />);
-    await submit();
-    expect(fetch).not.toHaveBeenCalled();
-    expect(screen.getByLabelText("Nama lengkap")).toHaveFocus();
+    await next();
+    expect(screen.getByText("Bagian 2 dari 5")).toBeInTheDocument();
+    await next();
+    expect(field("Nama lengkap")).toHaveFocus();
+    expect(screen.getByText("Isi NIK dari KTP atau Kartu Keluarga.")).toBeInTheDocument();
+    expect(screen.getByText("Pilih ukuran jersey.")).toBeInTheDocument();
+    expect(screen.getByText("Bagian 2 dari 5")).toBeInTheDocument();
   });
 
-  it("memilih kartu Couple mengisi paket di form dan mengirim dua peserta", async () => {
+  it("NIK hanya angka, tanggal lahir dirapikan, dan usia saat lomba langsung tampil", async () => {
+    render(<Page />);
+    await next();
+    await user.type(field("NIK"), "6171 01ab0101900001999");
+    expect(field("NIK")).toHaveValue("6171010101900001");
+
+    await user.type(field("Tanggal lahir"), "7-8-1995");
+    expect(field("Tanggal lahir")).toHaveValue("07-08-1995");
+    expect(screen.getByText("Usia saat lomba: 31 tahun")).toBeInTheDocument();
+
+    await user.clear(field("Tanggal lahir"));
+    await user.type(field("Tanggal lahir"), "30021995");
+    expect(field("Tanggal lahir")).toHaveValue("30-02-1995");
+    await next();
+    expect(screen.getByText("Tanggal lahir ini tidak ada. Periksa lagi.")).toBeInTheDocument();
+  });
+
+  it("NIK kembar dan nomor darurat yang sama dengan pendaftar ditolak sebelum dikirim", async () => {
+    render(<Page />);
+    await user.click(screen.getByRole("radio", { name: /Couple/ }));
+    await next();
+    await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
+    await next();
+    await fillPeserta({ nama: "Budi Uji", nik: "6171010101900001" });
+    await next();
+    expect(screen.getByText("NIK ini sama dengan peserta 1.")).toBeInTheDocument();
+
+    await user.clear(field("NIK"));
+    await user.type(field("NIK"), "6171010101900002");
+    await next();
+    await user.type(field("Nomor WhatsApp"), "081234567890");
+    await user.type(field("Nomor WhatsApp kontak darurat"), "+62 812 3456 7890");
+    await next();
+    expect(screen.getByText("Isi nomor orang lain, bukan nomor WhatsApp pendaftar.")).toBeInTheDocument();
+  }, 20000);
+
+  it("Kembali tidak menghapus isian, dan Ubah di ringkasan langsung kembali ke ringkasan", async () => {
+    render(<Page />);
+    await completeSingle();
+    expect(screen.getByText("Ani Uji")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Ubah data peserta" }));
+    expect(field("Nama lengkap")).toHaveValue("Ani Uji");
+    await user.clear(field("Nama lengkap"));
+    await user.type(field("Nama lengkap"), "Ani Uji Baru");
+    await user.click(screen.getByRole("button", { name: "Simpan & lihat ringkasan" }));
+    expect(screen.getByText("Ani Uji Baru")).toBeInTheDocument();
+
+    await back();
+    expect(screen.getByText("bukti.png")).toBeInTheDocument();
+    await back();
+    expect(field("Hubungan dengan kontak darurat")).toHaveValue("Suami");
+  }, 20000);
+
+  it("bagian Pembayaran: total & rekening tampil, bukti transfer wajib sebelum lanjut", async () => {
+    payment.value = { bank: "BANK UJI", rekening: "000111222", atasNama: "Panitia Uji" };
+    render(<Page />);
+    await toPayment();
+    expect(screen.getByText("Bagian 4 dari 5")).toBeInTheDocument();
+    expect(screen.getByText("000111222")).toBeInTheDocument();
+    expect(screen.getByText("Panitia Uji")).toBeInTheDocument();
+
+    await next();
+    expect(screen.getByText("Unggah foto atau screenshot bukti transfer.")).toBeInTheDocument();
+    expect(document.getElementById("bukti")).toHaveFocus();
+
+    await uploadBukti("struk.png");
+    expect(screen.queryByText("Unggah foto atau screenshot bukti transfer.")).toBeNull();
+    await next();
+    expect(screen.getByText("Bagian 5 dari 5")).toBeInTheDocument();
+    expect(screen.getByText("struk.png")).toBeInTheDocument(); // ringkasan menyebut file buktinya
+  }, 20000);
+
+  it("tanpa rekening di config: peserta diarahkan menanyakan rekening lewat WhatsApp", async () => {
+    render(<Page />);
+    await toPayment();
+    expect(screen.getByRole("link", { name: "Tanyakan ke panitia lewat WhatsApp" }).href).toContain(
+      "wa.me/6285393669366"
+    );
+  }, 20000);
+});
+
+describe("Mengirim", () => {
+  it("kartu Couple di atas mengisi paket, dua peserta terkirim lengkap", async () => {
     fetch.mockReturnValue(reply({ ok: true }));
     render(<Page />);
-    await userEvent.click(screen.getByRole("link", { name: /Couple/ }));
+    await user.click(screen.getByRole("link", { name: /Couple/ }));
     expect(screen.getByRole("radio", { name: /Couple/ })).toBeChecked();
+    expect(screen.getByText("Bagian 1 dari 6")).toBeInTheDocument();
 
-    await fillPeserta(within(screen.getByRole("group", { name: "Peserta 1" })), "Ani Uji");
-    await fillPeserta(within(screen.getByRole("group", { name: "Peserta 2" })), "Siti Uji");
+    await next();
+    await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
+    await next();
+    expect(screen.getByRole("heading", { name: /Data peserta 2/ })).toHaveFocus();
+    await fillPeserta({ nama: "Budi Uji", nik: "6171010101900002", lahir: "01011990", gender: "Laki-laki", ukuran: "XL" });
+    await next();
     await fillKontak();
-    await submit();
+    await next();
+    await uploadBukti();
+    await next();
+    await agree();
+    await send();
 
     const body = sentBody(0);
-    expect(body).toMatchObject({ paket: "couple", whatsapp: "081234567890", setuju: true });
-    expect(body.peserta.map((p) => p.nama)).toEqual(["Ani Uji", "Siti Uji"]);
+    expect(body).toMatchObject({
+      paket: "couple",
+      whatsapp: "081234567890",
+      email: "ani@contoh.id",
+      alamat: "Jl. Uji No. 1, Pontianak",
+      daruratNama: "Budi Uji",
+      daruratHp: "081298765432",
+      daruratHubungan: "Suami",
+      club: "",
+      bukti: { tipe: "image/png", data: btoa("isi bukti") },
+      pernyataan: true,
+      setuju: true,
+    });
+    expect(body.peserta).toEqual([
+      { nama: "Ani Uji", nik: "6171010101900001", tanggalLahir: "1995-08-17", gender: "Perempuan", ukuran: "L" },
+      { nama: "Budi Uji", nik: "6171010101900002", tanggalLahir: "1990-01-01", gender: "Laki-laki", ukuran: "XL" },
+    ]);
     expect(await screen.findByText(body.kode)).toBeInTheDocument();
     expect(within(screen.getByRole("status")).getByText("Rp310.000")).toBeInTheDocument();
-  }, 15000);
+  }, 20000);
 
-  it("tanpa rekening: peserta diminta menanyakan pembayaran. Dengan rekening: nomornya tampil", async () => {
+  it("halaman sukses: kode tampil, pesan WhatsApp tanpa NIK, dan bisa mendaftarkan peserta lain", async () => {
     fetch.mockReturnValue(reply({ ok: true }));
     render(<Page />);
-    await fillPeserta(screen, "Ani Uji");
-    await fillKontak();
-    await submit();
-    expect(await screen.findByRole("link", { name: "Minta Info Pembayaran" })).toBeInTheDocument();
+    await completeSingle();
+    await send();
+    const link = await screen.findByRole("link", { name: "Hubungi Panitia" });
+    expect(screen.getByText(sentBody(0).kode)).toBeInTheDocument();
+    expect(screen.getByText("Terkirim")).toBeInTheDocument();
+    expect(decodeURIComponent(link.href)).toContain(`Kode: ${sentBody(0).kode}`);
+    expect(decodeURIComponent(link.href)).not.toContain("6171010101900001");
 
-    // "Daftarkan peserta lain" mengembalikan form kosong.
-    await userEvent.click(screen.getByRole("button", { name: "Daftarkan peserta lain" }));
-    expect(screen.getByLabelText("Nama lengkap")).toHaveValue("");
-
-    payment.value = { bank: "BANK UJI", rekening: "000111222", atasNama: "Panitia Uji" };
-    await fillPeserta(screen, "Siti Uji");
-    await fillKontak();
-    await submit();
-    expect(await screen.findByText(/BANK UJI 000111222/)).toHaveTextContent("a.n. Panitia Uji");
-    const link = screen.getByRole("link", { name: "Kirim Bukti Transfer" });
-    expect(decodeURIComponent(link.href)).toContain(`Kode: ${sentBody(1).kode}`);
+    // "Daftarkan peserta lain" mengembalikan form kosong dari bagian pertama, bukti ikut kosong.
+    await user.click(screen.getByRole("button", { name: "Daftarkan peserta lain" }));
+    expect(screen.getByText("Bagian 1 dari 5")).toBeInTheDocument();
+    await next();
+    expect(field("Nama lengkap")).toHaveValue("");
+    await back();
+    await completeSingle("Siti Uji");
+    await send();
+    await screen.findByRole("link", { name: "Hubungi Panitia" });
     expect(sentBody(1).kode).not.toBe(sentBody(0).kode);
-  }, 15000);
+  }, 20000);
+
+  it("pernyataan belum dicentang: tidak dikirim", async () => {
+    render(<Page />);
+    await completeSingle();
+    await user.click(screen.getByRole("checkbox", { name: /kondisi sehat/ }));
+    await send();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByRole("checkbox", { name: /kondisi sehat/ })).toHaveFocus();
+  }, 20000);
 
   it("koneksi putus: isian tetap ada, kirim ulang memakai kode yang sama", async () => {
     fetch.mockRejectedValueOnce(new Error("offline")).mockReturnValueOnce(reply({ ok: true }));
     render(<Page />);
-    await fillPeserta(screen, "Ani Uji");
-    await fillKontak();
+    await completeSingle();
 
-    await submit();
+    await send();
     expect(await screen.findByRole("alert")).toHaveTextContent("Periksa koneksi internet");
-    expect(screen.getByLabelText("Nama lengkap")).toHaveValue("Ani Uji");
+    expect(screen.getByText("Ani Uji")).toBeInTheDocument();
 
-    await submit();
+    await send();
     expect(await screen.findByText("Data kamu sudah kami terima")).toBeInTheDocument();
     expect(sentBody(1).kode).toBe(sentBody(0).kode);
-  }, 15000);
+  }, 20000);
 
   it("ditolak server: alasannya ditampilkan, dan data yang diperbaiki mendapat kode baru", async () => {
     fetch.mockReturnValueOnce(reply({ ok: false, error: "Ukuran jersey tidak tersedia." }));
     fetch.mockReturnValueOnce(reply({ ok: true }));
     render(<Page />);
-    await fillPeserta(screen, "Ani Uji");
-    await fillKontak();
+    await completeSingle();
 
-    await submit();
+    await send();
     expect(await screen.findByRole("alert")).toHaveTextContent("Ukuran jersey tidak tersedia.");
     expect(screen.queryByText("Data kamu sudah kami terima")).toBeNull();
 
-    await userEvent.selectOptions(screen.getByLabelText("Ukuran jersey"), "XL");
-    await submit();
+    await user.click(screen.getByRole("button", { name: "Ubah data peserta" }));
+    await user.click(screen.getByRole("radio", { name: "XL" }));
+    await user.click(screen.getByRole("button", { name: "Simpan & lihat ringkasan" }));
+    await send();
     expect(await screen.findByText("Data kamu sudah kami terima")).toBeInTheDocument();
     expect(sentBody(1).kode).not.toBe(sentBody(0).kode);
-  }, 15000);
+  }, 20000);
 });

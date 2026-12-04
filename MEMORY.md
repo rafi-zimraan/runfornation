@@ -10,6 +10,110 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-04 — Bukti transfer diunggah di form ke Drive; Spreadsheet terpasang
+
+**Keputusan (Rafi).** "Harus ada bukti tf nya", dan form harus "terhubung ke Google Drive untuk
+penyimpanan foto bukti TF peserta". **Mencabut** keputusan 3 Des bahwa bukti transfer dikirim lewat
+WhatsApp. Rafi juga meminta kotak kuning "Pratinjau lokal…" di `npm run dev` dihapus ("kenapa masih
+ada seperti ini!!!"): peringatan itu hilang dari kode, bukan hanya disembunyikan.
+
+**Yang dibuat.**
+- Bagian baru "Pembayaran" sebelum Periksa & kirim: total, rekening (tombol Salin), unggah bukti
+  (JPG/PNG/WebP/HEIC/PDF, maks 5 MB; foto di atas 1 MB dikecilkan di browser).
+- `registrasi.gs` menyimpan file ke folder "Bukti Transfer - Seru-Seru RUN" lalu menulis link-nya di
+  kolom ke-20. Kode `SSR-XXXXXX` yang sudah tercatat tidak membuat file kedua.
+- Spreadsheet, Apps Script, dan deployment dibuat lewat Chrome di akun Google pribadi Rafi.
+  Lokasi & link: `KNOWLEDGE.md` §10. Diuji dengan satu pendaftaran palsu, lalu dibersihkan.
+
+**Alasan.** Upload di Google Form RFN memaksa peserta login Google dan banyak yang gagal (lihat
+§ bukti lapangan 24 & 26 Nov). Form sendiri + Apps Script tidak butuh login peserta, dan folder Drive
+tetap privat milik panitia.
+
+**Konsekuensi.** Laporan PDF 4 Des pagi (`~/Downloads/Laporan Website Seru-Seru RUN - 4 Des 2026.pdf`)
+masih menyebut bukti lewat WhatsApp: sudah usang. Website live baru berubah setelah `dist.zip`
+diupload ke DomaiNesia.
+
+### 2026-12-03 (malam, lanjutan) — Golongan darah dihapus, Beranda beranimasi, kartu harga baru
+
+**Keputusan (Rafi), setelah melihat form per bagian di browser.**
+- "Golongan darah: ini enggak usah. Intinya samakan seperti [Google Form RFN `1ZRpwDEb…`]."
+  Pertanyaan itu dihapus dari form, `registrasi.gs` (`KOLOM` kini 19), dan test.
+- Beranda: "saya ingin munculkan animation graphic". Harga tiket: "ini juga diperbagus".
+
+**Yang dibuat.**
+- Hero: logo masuk seperti dicap, stiker meletup, judul naik berurutan, foto race pack berayun
+  masuk lalu melayang, lencana bulat "Seru-Seru RUN • Run, Smile, Repeat" berputar, bintang
+  berkelip, garis cahaya berlari di lintasan, kilau lewat di tombol Daftar Sekarang.
+- Kartu harga bergaya tiket lomba: kepala berwarna, label "Hemat RpX", jumlah jersey/medali/bib per
+  paket, garis sobek bertakik, kartu muncul satu per satu saat terlihat.
+
+**Alasan.**
+- Golongan darah ada di sheet varian Boedjang Group yang dipakai sebagai contekan, bukan permintaan
+  Rafi. Form `1ZRpwDEb…` sendiri tidak bisa dibaca (ditutup, akun lain).
+- Animasi CSS saja: tanpa library tambahan, dan mudah dimatikan untuk `prefers-reduced-motion`.
+
+**Konsekuensi.** Kalau Rafi menunjuk pertanyaan lain yang berbeda dari form RFN, ikuti dia. "Hemat
+RpX" dan jumlah isi paket belum disetujui khusus (KNOWLEDGE §10).
+
+### 2026-12-03 (malam) — Form pendaftaran mengikuti Google Form RFN, diisi per bagian
+
+**Keputusan (Rafi).** Desain keseluruhan "overall bagus", tapi bagian pengisian formulir masih jelek.
+Form diminta mengikuti format Google Form Run For Nation, dan datanya masuk ke Spreadsheet.
+
+**Yang berubah.**
+- **Pertanyaan = Google Form RFN 2026:** NIK, tanggal lahir, jenis kelamin (Laki-laki/Perempuan),
+  ~~golongan darah~~ (dihapus malam itu juga, lihat entri di atas), alamat domisili, kontak darurat beserta hubungannya, club lari, pernyataan
+  tanggung jawab. Email kini wajib. Daftarnya dibaca dari **baris judul** sheet respons RFN, bukan
+  isi datanya: Google Form-nya sudah ditutup dan dimiliki akun Google lain.
+- **Tidak diambil:** upload bukti pembayaran (alasannya di entri pagi di bawah), cabang outlet &
+  jersey lengan panjang (khusus Boedjang Group), kolom usia (dihitung server dari tanggal lahir),
+  kategori 5K/10K (diganti paket).
+- **Tampilan ala Google Form:** banner, lalu bagian demi bagian (Paket → satu bagian per peserta →
+  Kontak & darurat → Periksa & kirim) dengan garis progres, tombol Kembali/Berikutnya, dan ringkasan
+  yang bisa diubah sebelum dikirim. Menggantikan satu kartu panjang + intro 3 langkah.
+
+**Alasan bentuk teknis.**
+- **Per bagian, bukan satu halaman panjang:** paket Family berarti 4 × 6 isian. Di satu halaman,
+  kesalahan di peserta 1 tidak terlihat dari tombol kirim. Validasi jalan per bagian, jadi kesalahan
+  ketahuan di tempatnya.
+- **Tanggal lahir diketik DD-MM-YYYY**, bukan pemilih tanggal, seperti contoh di form RFN: memilih
+  tahun 1970-an di kalender HP merepotkan. Kolomnya merapikan sendiri ("7-8-1995" → "07-08-1995").
+- **NIK & tanggal ditulis sebagai teks** (apostrof) supaya tidak menjadi 6,17E+15 atau dibaca ulang
+  oleh Google Sheets.
+- **Usia dihitung server pada 4 April 2027**, bukan dikirim dari browser.
+
+**Konsekuensi.**
+- Spreadsheet kini memuat **NIK (level Kritis)**. Aturan `internal/docs/security.md` §9 berlaku penuh.
+- Teks pernyataan tanggung jawab **sementara**, karena teks asli RFN tidak tersimpan. Panitia perlu
+  memeriksa `PARTICIPANT_STATEMENT` di `src/config/event.js`.
+- Kanvas Claude Design masih menampilkan form lama.
+
+---
+
+### 2026-12-03 — Tampilan didesain ulang: "Race Day Pop"
+
+**Keputusan.** Rafi menilai UI versi pertama "jelek sekali" dan minta mengambil inspirasi dari
+Dribbble, Pinterest, dan Claude Design. `App.css` ditulis ulang dari nol; hero, harga tiket,
+benefit, pendaftaran, dan footer disusun ulang. Rancangan yang sama dibuat di kanvas Claude Design
+(link di `KNOWLEDGE.md` §10).
+
+**Alasan.**
+- Warna dan gaya diambil dari poster supaya website dan poster terasa satu event: magenta, ungu tua,
+  kuning; garis ungu tebal + bayangan padat meniru outline logo.
+- Referensi Pinterest (landing page maraton Kyiv, template FitRun, halaman event maraton dengan
+  hitung mundur, poster Marathon Race): judul miring besar ala nomor bib, pita info, kartu harga,
+  garis lintasan lari. Dribbble menolak akses otomatis, jadi tidak dipakai.
+
+**Konsekuensi.**
+- Empat tambahan yang tidak ada di poster **menunggu persetujuan Rafi**: hitung mundur H-xx, nama
+  hari "Minggu", harga per orang + label "Paling hemat" (Family Rp150.000/orang), dan intro 3 langkah
+  di bagian pendaftaran. Hapus kalau tidak disetujui. *(Malam harinya Rafi menilai desainnya
+  "overall bagus" tanpa menolak satu pun; intro 3 langkah diganti form per bagian.)*
+- Font kini Archivo + Plus Jakarta Sans dari Google Fonts; Fredoka/Poppins tidak dipakai lagi.
+- Kanvas Claude Design hanya salinan visual: mengubah kode tidak mengubah kanvas, dan sebaliknya.
+
+---
+
 ### 2026-12-03 (sore) — Rekening, ukuran jersey, dan domain diputuskan
 
 **Keputusan (Rafi).**
@@ -37,14 +141,16 @@ Google Spreadsheet lewat Apps Script (`apps-script/registrasi.gs`).
 **Alasan pilihan teknis.**
 - **Apps Script**, bukan layanan form pihak ketiga: gratis, data tetap di akun Google panitia, dan
   Spreadsheet tidak perlu dipublikasikan atau dibagikan (pelajaran insiden 11 Juli).
-- **Bukti transfer lewat WhatsApp**, bukan upload. Upload di Google Form terbukti menggagalkan
-  pendaftaran di browser Instagram & WhatsApp (entri 24 & 26 Nov). Di sini data peserta tersimpan
-  dulu, baru pembayaran diurus, jadi gagal kirim bukti tidak menghilangkan pendaftar.
+- ~~**Bukti transfer lewat WhatsApp**, bukan upload.~~ *(Dicabut 4 Des 2026: Rafi meminta bukti
+  diunggah di form ke Google Drive, lihat entri 2026-12-04.)* Upload di Google Form terbukti
+  menggagalkan pendaftaran di browser Instagram & WhatsApp (entri 24 & 26 Nov). Di sini data peserta
+  tersimpan dulu, baru pembayaran diurus, jadi gagal kirim bukti tidak menghilangkan pendaftar.
 - ~~**Rekening dikosongkan.**~~ *(Dicabut sore harinya: Rafi memilih rekening RFN, lihat entri di
   atas.)* Poster tidak mencantumkannya. Memakai rekening RFN tanpa konfirmasi
   berisiko uang peserta nyasar.
-- **Data pribadi dikurangi** dari form RFN: tanpa NIK, alamat, tanggal lahir, dan golongan darah.
-  Yang diminta hanya yang dibutuhkan untuk BIB, jersey, dan keadaan darurat.
+- ~~**Data pribadi dikurangi** dari form RFN: tanpa NIK, alamat, tanggal lahir, dan golongan darah.
+  Yang diminta hanya yang dibutuhkan untuk BIB, jersey, dan keadaan darurat.~~ *(Dicabut malam
+  harinya: Rafi minta form mengikuti Google Form RFN, lihat entri paling atas.)*
 - **Satu baris per peserta**, bukan per pendaftaran, supaya rekap jersey tinggal difilter. Di form
   RFN ukuran pernah tersebar di dua kolom (entri 2 Nov) dan menyulitkan rekap.
 - **Router, AOS, PapaParse, dan react-typed dilepas.** Website tinggal satu halaman, dan celah

@@ -3,6 +3,7 @@ import "./App.css";
 import Header from "./components/header/Header";
 import Home from "./components/home/Home";
 import Tickets from "./components/tickets/Tickets";
+import Benefits from "./components/tickets/Benefits";
 import Contact from "./components/contact/Contact";
 import Footer from "./components/footer/Footer";
 import ScrollUp from "./components/scrollUp/ScrollUp";
@@ -52,6 +53,7 @@ const App = () => {
       <main>
         <Home />
         <Tickets onSelect={setPaket} />
+        <Benefits />
         <Contact paket={paket} onPaketChange={setPaket} />
       </main>
       <Footer />

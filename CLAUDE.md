@@ -32,7 +32,7 @@ ada di commit `4c8408d`.
 | Layer | Teknologi |
 |---|---|
 | Framework | React 18 + Vite 4 (tanpa router, hanya satu halaman) |
-| Styling | CSS biasa di `src/App.css`, tema terang saja |
+| Styling | CSS biasa di `src/App.css`, tema terang saja. Font Archivo + Plus Jakarta Sans (Google Fonts, dimuat di `index.html`) |
 | Ikon | Boxicons 2.1.4 (CDN) |
 | Penyimpanan data | Google Apps Script → Google Spreadsheet |
 | Tracking iklan | Facebook Pixel (ID: `1593896754910524`) |
@@ -50,15 +50,22 @@ runfornation/
 │   ├── config/event.js             # SEMUA teks, harga, kontak, saklar, dan endpoint
 │   ├── lib/registration.js         # Validasi, payload, kode pendaftaran, pengiriman
 │   ├── lib/registrasi.test.js      # Menguji registrasi.gs dengan Spreadsheet tiruan
+│   ├── lib/eventDate.js            # Nama hari & hitung mundur H-xx dari EVENT.isoDate (WIB)
+│   ├── lib/useReveal.js            # Animasi "muncul saat terlihat" (kartu harga)
 │   ├── App.jsx                     # Susunan halaman, paket terpilih, Facebook Pixel
 │   ├── App.css                     # Seluruh style + variabel warna dari poster
 │   ├── assets/Runners/             # seru-seru-*.webp dipakai; gambar RFN lama tidak dipakai
 │   └── components/
 │       ├── header/Header.jsx       # Navbar + menu mobile
-│       ├── home/Home.jsx           # Hero (#home)
-│       ├── tickets/Tickets.jsx     # Harga tiket (#tiket) + benefit (#benefit)
+│       ├── home/Home.jsx           # Hero (#home) + pita kuning berisi info event
+│       ├── tickets/Tickets.jsx     # Kartu harga tiket (#tiket)
+│       ├── tickets/Benefits.jsx    # Benefit (#benefit)
+│       ├── decor/Track.jsx         # Motif garis lintasan lari; `runners` = garis cahaya berlari (hero)
+│       ├── decor/SpinBadge.jsx     # Lencana bulat berteks putar di pojok foto race pack
 │       ├── contact/Contact.jsx     # Section #daftar: form, atau arahan ke WhatsApp
-│       ├── contact/RegistrationForm.jsx  # Form, pesan gagal, dan halaman sukses
+│       ├── contact/RegistrationForm.jsx  # Form per bagian ala Google Form RFN, ringkasan, pesan gagal
+│       ├── contact/Question.jsx    # Kartu pertanyaan: isian teks, pilihan, centang
+│       ├── contact/Success.jsx     # Halaman sukses: kode, tagihan, rekening, tombol WhatsApp
 │       ├── footer/Footer.jsx       # Contact person (#kontak) + credit Griya IT Nusantara
 │       └── scrollUp/ScrollUp.jsx   # Tombol ke atas (disembunyikan di HP)
 ├── public/.htaccess                # Short link /RFNVirtual + SPA fallback (lihat Deploy)
@@ -76,21 +83,35 @@ runfornation/
 Harga, tanggal, kontak, ukuran jersey, dan tiga saklar ada di sini. Jangan menulis angka atau nomor
 di komponen.
 
-| Konstanta | Arti | Status 3 Des 2026 |
+| Konstanta | Arti | Status 4 Des 2026 |
 |---|---|---|
 | `IS_REGISTRATION_OPEN` | `false` = form diganti "Pendaftaran ditutup" | `true` |
-| `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **kosong, belum dipasang** |
+| `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **terpasang & diuji** (deployment "Website Seru-Seru RUN v1"; lokasi Spreadsheet & folder Drive di `KNOWLEDGE.md` §10) |
 | `PAYMENT` | Rekening transfer | BSI 2024232215 a.n. Yahya Organizer (sama dengan RFN, dikonfirmasi Rafi) |
 
 - **Endpoint kosong** → di website, form disembunyikan dan peserta diarahkan ke WhatsApp. Di
-  `npm run dev` form tetap tampil dengan peringatan kuning supaya bisa ditinjau.
-- **`PAYMENT` terisi** → halaman sukses menampilkan rekening dan tombol "Kirim Bukti Transfer".
-  Kalau diubah ke `null`, peserta diminta menanyakan pembayaran lewat WhatsApp.
+  `npm run dev` form tetap tampil supaya bisa ditinjau, **tanpa** kotak peringatan (dihapus atas
+  permintaan Rafi 4 Des 2026; jangan dikembalikan).
+- **`PAYMENT` terisi** → bagian "Pembayaran" menampilkan total, rekening (tombol Salin), dan unggah
+  bukti transfer. Kalau diubah ke `null`, peserta diminta menanyakan pembayaran lewat WhatsApp.
+- **`EVENT.isoDate`** dipakai untuk nama hari ("Minggu") dan stiker hitung mundur "H-xx" di hero
+  (`src/lib/eventDate.js`, zona WIB). Stiker itu hilang sendiri mulai hari H.
+- **`BENEFITS`** berisi `{ label, icon, perRunner }`; `icon` = nama ikon Boxicons. `perRunner: true`
+  = didapat setiap pelari, jadi kartu harga menulis jumlahnya ("4 jersey eksklusif" untuk Family).
 
 ### Alur pendaftaran
 `RegistrationForm` → `validateRegistration` → `buildPayload` → `submitRegistration` →
 `doPost` di `registrasi.gs` → tab `Peserta`, **satu baris per peserta**.
 
+- Form diisi per bagian (`getSteps`: paket → satu bagian per peserta → kontak → bayar → periksa &
+  kirim).
+  Tombol Berikutnya hanya memeriksa isian bagian itu (`errorsForStep`). Pertanyaannya mengikuti
+  Google Form RFN dan memuat **NIK**; daftar lengkapnya di `KNOWLEDGE.md` §10.
+
+- **Bukti transfer wajib.** `prepareBukti` menerima JPG/PNG/WebP/HEIC/PDF maks 5 MB, foto di atas
+  1 MB dikecilkan di browser, lalu dikirim base64 di body yang sama. `simpanBukti` di `.gs` menaruhnya
+  di folder Drive "Bukti Transfer - Seru-Seru RUN" (ID di Script Properties `FOLDER_ID`) dan menulis
+  link-nya di kolom ke-20. Jenis & batas ukuran harus sama di `registration.js` dan `.gs`.
 - Server memvalidasi ulang semuanya dan **menghitung harga sendiri**; website tidak mengirim harga.
 - Halaman sukses hanya muncul kalau server menjawab `{ ok: true }`.
 - Kode `SSR-XXXXXX` dibuat di browser. Kirim ulang data yang sama memakai kode yang sama, dan server
@@ -98,10 +119,15 @@ di komponen.
 - Body dikirim sebagai `text/plain`. Jangan diganti `application/json`: browser akan mengirim
   preflight CORS yang tidak dilayani Apps Script, dan semua pendaftaran gagal.
 
-### Mengubah harga, paket, atau ukuran
+### Mengubah harga, paket, ukuran, atau pilihan jawaban
 Ubah di **dua tempat**: `src/config/event.js` dan `apps-script/registrasi.gs`. `npm test` gagal kalau
-keduanya berbeda. Setelah itu tempel ulang `.gs` ke editor Apps Script dan terbitkan sebagai **Versi
-baru** pada deployment yang sama. Test tidak bisa mengecek langkah terakhir ini.
+paket, ukuran, jenis kelamin, atau tanggal lomba berbeda. Setelah itu tempel ulang
+`.gs` ke editor Apps Script dan terbitkan sebagai **Versi baru** pada deployment yang sama. Test tidak
+bisa mengecek langkah terakhir ini.
+
+Judul kolom (`KOLOM`) hanya ditulis ke sheet yang masih kosong. Di sheet yang sudah berisi, kolom baru
+ditambahkan di ujung kanan `KOLOM` dan judulnya diketik manual di sheet; menyisipkan di tengah
+menggeser semua data di bawah judul lama.
 
 ### Facebook Pixel
 Diinisialisasi di `src/App.jsx`. Pixel ID `1593896754910524`, sama dengan event Run For Nation.
@@ -123,9 +149,10 @@ npm run test:watch  # Jalankan test dalam mode watch
 
 | File | Yang dijaga |
 |---|---|
-| `src/lib/registrasi.test.js` | Harga website = server, isi baris Spreadsheet, kiriman ulang, data tidak valid, sheet penuh |
-| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isi & kirim, gagal kirim, ditolak server, tampilan rekening |
+| `src/lib/registrasi.test.js` | Pilihan & harga website = server, isi 20 kolom Spreadsheet, bukti transfer ke Drive (nama file, folder, tidak dobel), usia saat lomba, kiriman ulang, data tidak valid, sheet penuh, format NIK & tanggal lahir |
+| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isian per bagian (bagian kosong tertahan, NIK kembar, Ubah dari ringkasan), kirim, gagal kirim, ditolak server, bagian Pembayaran (rekening, bukti wajib), halaman sukses tanpa NIK |
 | `src/components/header/Header.test.jsx` | Link menu menunjuk section yang ada, menu mobile |
+| `src/lib/eventDate.test.js` | Nama hari event = Minggu, hitung mundur H-xx dihitung di zona WIB |
 
 Spreadsheet di test adalah tiruan. Setelah memasang atau mengubah Apps Script, **kirim satu
 pendaftaran uji sungguhan** dan cek barisnya.
@@ -234,8 +261,14 @@ Simpan hasilnya di `~/Downloads/`, bukan di repo. Alasan format ini ada di [`MEM
 ## Konvensi Kode
 
 - Semua komponen menggunakan **functional component + React hooks**, state lokal dengan `useState`
-- Styling memakai **class di `App.css`**, bukan inline style. Warna lewat variabel `--pink`,
+- Styling memakai **class di `App.css`**, bukan inline style. Warna lewat variabel `--magenta`,
   `--plum`, `--yellow`, dst. (diambil dari poster)
+- Arah desain "Race Day Pop" (3 Des 2026): garis ungu 3px + bayangan padat, judul Archivo miring
+  kapital, motif garis lintasan. Cek tampilan di lebar 320, 390, 768, dan 1280 px. Rancangannya juga
+  ada di kanvas Claude Design (link di `KNOWLEDGE.md` §10), tapi kodelah acuannya.
+- Animasi hanya CSS (tanpa library). Animasi masuk memakai fill `backwards`, bukan `both`: keadaan
+  akhir `both` mengunci `transform` sehingga efek hover berhenti jalan. Setiap animasi baru juga
+  dimatikan di blok `prefers-reduced-motion` di akhir `App.css`.
 - Teks untuk peserta memakai bahasa Indonesia santai ("kamu")
 - Input minimal 16px, supaya Safari iPhone tidak otomatis zoom
 
