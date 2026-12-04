@@ -12,3 +12,11 @@ RewriteRule ^RFNVirtual/?$ https://docs.google.com/forms/d/e/1FAIpQLScxL1O_l1_kz
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
+
+# Cache: index.html selalu dicek ulang ke server, supaya pengunjung langsung melihat versi
+# terbaru setelah deploy. Tanpa ini browser boleh memakai halaman lama berhari-hari.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

@@ -158,6 +158,14 @@ DomaiNesia, nyalakan **Show Hidden Files** dulu: file berawalan titik tersembuny
 - Deploy Seru-Seru RUN pertama: 5 Des 2026 dini hari, lewat cPanel yang dibuka Rafi. Dicek dengan
   `curl`: `/` 200 (judul Seru-Seru RUN), http → https 301, `/RFNVirtual` 302 ke form Virtual Run,
   `/payment` 200, form tampil tanpa arahan WhatsApp.
+- **Setelah deploy, browser yang pernah membuka versi lama bisa tetap menampilkannya** (dialami Rafi
+  5 Des 2026: server sudah benar, tapi Chrome-nya masih menampilkan website RFN). Penyebabnya,
+  server tidak mengirim `Cache-Control`, jadi browser boleh memakai `index.html` lama berhari-hari.
+  Sejak 5 Des `.htaccess` mengirim `Cache-Control: no-cache` untuk `.html`. Cek server dengan
+  `curl -sI https://runfornation.my.id/`; kalau server sudah benar, di browser cukup **Cmd+Shift+R**
+  atau buka jendela Samaran. Jangan upload ulang: hasilnya sama.
+- Di depan Apache ada cache milik DomaiNesia (header `X-Dynamic-Cache: HIT/MISS`) untuk `/`. Isinya
+  ikut berganti setelah deploy; tambahkan `?v=123` di URL untuk melihat jawaban langsung dari server.
 
 ---
 
