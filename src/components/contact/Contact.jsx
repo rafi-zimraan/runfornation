@@ -3,6 +3,7 @@ import {
   CONTACTS,
   EVENT,
   IS_REGISTRATION_OPEN,
+  REGISTRATION_CLOSED_MESSAGE,
   REGISTRATION_ENDPOINT,
   waUrl,
 } from "../../config/event";
@@ -34,7 +35,7 @@ const Contact = ({
               ? "Formulir pendaftaran"
               : isOpen
                 ? "Daftar lewat WhatsApp"
-                : "Sampai jumpa di garis start"}
+                : "Pendaftaran belum bisa dibuka"}
           </h2>
           {showForm && (
             <p className="register__lead">
@@ -48,11 +49,11 @@ const Contact = ({
           <RegistrationForm paket={paket} onPaketChange={onPaketChange} endpoint={endpoint} />
         ) : (
           <div className="card notice">
-            <h3>{isOpen ? "Formulir online segera dibuka" : "Pendaftaran ditutup"}</h3>
+            <h3>{isOpen ? "Formulir online segera dibuka" : "Belum bisa mendaftar"}</h3>
             <p>
               {isOpen
                 ? "Untuk sementara, daftar atau bertanya langsung ke panitia lewat WhatsApp."
-                : "Terima kasih atas antusiasmenya. Ada pertanyaan? Hubungi panitia lewat WhatsApp."}
+                : `${REGISTRATION_CLOSED_MESSAGE} Ada pertanyaan? Hubungi panitia lewat WhatsApp.`}
             </p>
             <div className="notice__actions">
               {CONTACTS.map((c) => (

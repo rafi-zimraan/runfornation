@@ -119,9 +119,12 @@ describe("Kapan form tampil", () => {
     expect(screen.queryByText(/belum tersambung ke Spreadsheet/)).toBeNull();
   });
 
-  it("saat pendaftaran ditutup: form tidak tampil walau endpoint ada", () => {
+  it("saat pendaftaran ditutup: form tidak tampil walau endpoint ada, pesan top up tampil", () => {
     render(<Page isOpen={false} isPreview />);
-    expect(screen.getByText("Pendaftaran ditutup")).toBeInTheDocument();
+    expect(screen.getByText("Belum bisa mendaftar")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Top up dulu, pendaftaran belum bisa dibuka\./)
+    ).toBeInTheDocument();
     expect(formShown()).toBeNull();
   });
 });

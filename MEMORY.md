@@ -10,6 +10,21 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-07 — Pendaftaran dimatikan sementara ("Top up dulu"); domain baru ditunda
+
+**Keputusan (Rafi).** Matikan pendaftaran sementara dan tampilkan pesan "Top up dulu, pendaftaran
+belum bisa dibuka." Ganti link ke `seruserurun.my.id` **ditunda**: domain itu belum aktif (DNS
+kosong saat dicek 7 Des 2026), jadi semua sebutan domain tetap `runfornation.my.id` sampai domain
+baru resolve dan siap dipakai.
+
+**Yang diubah.** `IS_REGISTRATION_OPEN` → `false`; teks pesan dipindah ke
+`REGISTRATION_CLOSED_MESSAGE` di `src/config/event.js` supaya tidak ditulis di komponen. Judul
+bagian berubah menjadi "Pendaftaran belum bisa dibuka".
+
+**Konsekuensi.** Form, endpoint, dan Apps Script tidak dihapus — membuka pendaftaran lagi cukup
+mengubah saklar ke `true` dan deploy ulang. Sama seperti sebelumnya: **push bukan live**; perubahan
+baru terlihat setelah `dist/` diunggah ke `public_html/runfornation`.
+
 ### 2026-12-05 — Pemeriksaan keamanan setelah live: data terkunci, anti-spam belum ada
 
 **Pemicu.** Rafi: "sudah ada pengamanannya / cybersecurity, kan?", lalu setelah membaca hasilnya:

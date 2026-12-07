@@ -21,7 +21,7 @@ Project ini bukan satu produk. Ada tiga lini, dan agent sering tertukar:
 | Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K | Seru-Seru RUN |
 | Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 4 April 2027 |
 | Medium | Dulu website ini; kode terakhir di commit `ed5d8d9` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
-| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | Disiapkan, **belum live** |
+| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | **Live** di `runfornation.my.id` sejak 5 Des 2026; pendaftaran dimatikan sementara 7 Des 2026 |
 | Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 | Single Rp160.000 · Couple Rp310.000 · Family Rp600.000 |
 | Detail | §2 | §3–§4 | §10 |
 
@@ -288,6 +288,10 @@ peserta (20 kolom, terakhir "Bukti Transfer"). Langkah pasang ada di bagian atas
 `apps-script/registrasi.gs`. **Bukti transfer wajib diunggah di form** (sejak 4 Des 2026) dan disimpan
 Apps Script ke folder Drive; link file-nya masuk kolom "Bukti Transfer" di baris peserta pertama.
 
+**Status 7 Des 2026:** pendaftaran **dimatikan sementara** (`IS_REGISTRATION_OPEN = false`). Website
+menampilkan "Top up dulu, pendaftaran belum bisa dibuka." Form dan Apps Script tidak dihapus; membuka
+lagi = ubah saklar ke `true` di `src/config/event.js` lalu deploy ulang.
+
 **Tempat data (terpasang & diuji 4–5 Des 2026, semua di akun Google pribadi Rafi):**
 - Spreadsheet "Pendaftaran Seru-Seru RUN 2027", tab `Peserta` (tab `Sheet1` kosong, sisa sheet baru,
   boleh dihapus). Cari judulnya di Google Drive Rafi.
@@ -329,6 +333,7 @@ ikuti dia, atau minta screenshot halaman edit form-nya.
 
 | Hal | Keadaan (per 3 Des 2026 kecuali disebut lain) |
 |---|---|
+| Domain `seruserurun.my.id` | Diminta Rafi 7 Des 2026 sebagai alamat baru. **Belum aktif**: DNS kosong saat dicek 7 Des 2026. Semua sebutan domain di repo tetap `runfornation.my.id` sampai domain itu resolve dan hostingnya siap |
 | Pengerasan keamanan: anti-spam, publikasi CSV RFN, header keamanan, Pixel AAM, 2FA | **Belum dikerjakan** (5 Des 2026). Daftar, urutan, dan rencananya di `security.md` §10 |
 | Petugas pemeriksa bukti transfer & kolom Status Bayar | Belum ditentukan. Ditanyakan ke Bang Heri lewat laporan 5 Des 2026 |
 | Teks "Pernyataan Tanggung Jawab Peserta" | Teks asli form RFN tidak tersimpan di repo maupun sheet. Teks sementara ada di `PARTICIPANT_STATEMENT` (`src/config/event.js`): **minta panitia memeriksa** |

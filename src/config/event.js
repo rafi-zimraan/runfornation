@@ -7,8 +7,17 @@
  * registrasi.test.js gagal kalau keduanya berbeda.
  */
 
-/** Saklar pendaftaran. false = form diganti pemberitahuan "ditutup". */
-export const IS_REGISTRATION_OPEN = true;
+/**
+ * Saklar pendaftaran. false = form diganti pemberitahuan REGISTRATION_CLOSED_MESSAGE.
+ * Dimatikan 7 Des 2026 atas permintaan Rafi: pendaftaran belum bisa dibuka sebelum top up.
+ */
+export const IS_REGISTRATION_OPEN = false;
+
+/**
+ * Teks pemberitahuan saat pendaftaran dimatikan (IS_REGISTRATION_OPEN = false).
+ * Diubah pemilik acara; jangan ditulis langsung di komponen.
+ */
+export const REGISTRATION_CLOSED_MESSAGE = "Top up dulu, pendaftaran belum bisa dibuka.";
 
 /**
  * URL Web App Google Apps Script (berakhiran /exec). Cara membuatnya ada di

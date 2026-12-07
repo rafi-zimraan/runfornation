@@ -85,12 +85,16 @@ runfornation/
 Harga, tanggal, kontak, ukuran jersey, dan tiga saklar ada di sini. Jangan menulis angka atau nomor
 di komponen.
 
-| Konstanta | Arti | Status 4 Des 2026 |
+| Konstanta | Arti | Status 7 Des 2026 |
 |---|---|---|
-| `IS_REGISTRATION_OPEN` | `false` = form diganti "Pendaftaran ditutup" | `true` |
+| `IS_REGISTRATION_OPEN` | `false` = form diganti pesan `REGISTRATION_CLOSED_MESSAGE` | **`false`** — dimatikan sementara 7 Des 2026 ("Top up dulu") |
 | `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **terpasang & diuji** (deployment "Website Seru-Seru RUN v1"; lokasi Spreadsheet & folder Drive di `KNOWLEDGE.md` §10) |
 | `PAYMENT` | Rekening transfer | BSI 2024232215 a.n. Yahya Organizer (sama dengan RFN, dikonfirmasi Rafi) |
 
+- **`IS_REGISTRATION_OPEN = false`** → seluruh form disembunyikan (termasuk di `npm run dev`), dan
+  bagian `#daftar` menampilkan "Pendaftaran belum bisa dibuka" + `REGISTRATION_CLOSED_MESSAGE`
+  (7 Des 2026: "Top up dulu, pendaftaran belum bisa dibuka.") serta tombol WhatsApp. Teks pesannya
+  diubah di `src/config/event.js`, bukan di komponen.
 - **Endpoint kosong** → di website, form disembunyikan dan peserta diarahkan ke WhatsApp. Di
   `npm run dev` form tetap tampil supaya bisa ditinjau, **tanpa** kotak peringatan (dihapus atas
   permintaan Rafi 4 Des 2026; jangan dikembalikan).
