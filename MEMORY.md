@@ -24,6 +24,12 @@ versi baru atau mengirim pendaftaran uji.
 `internal/docs/security.md` §10 (anti-spam, dst.) masih terbuka, sama seperti saat pendaftaran
 pertama kali dibuka 5 Des 2026.
 
+**Deploy (±10.45 WIB).** Build `index-6693a771.js` diunggah ke `public_html/seruserurun` lalu
+diekstrak lewat sesi cPanel. Sesi lama terputus karena IP berubah, jadi Rafi login ulang dan memberi
+URL sesinya. `.htaccess` server tidak tersentuh, dan zip-nya dipindah ke Trash. Dicek dengan `curl`
+dan Chrome: `/` menyajikan bundle baru (`X-Dynamic-Cache: MISS`), dan `#daftar` menampilkan
+"Formulir Pendaftaran", bagian 1 dari 5.
+
 ### 2026-12-09 — Seru-Seru RUN pindah ke `seruserurun.my.id`; `runfornation.my.id` kembali ke website RFN
 
 **Keputusan (Rafi).** "UI-nya berubah menjadi runfornation lagi aja", dan website Seru-Seru RUN
