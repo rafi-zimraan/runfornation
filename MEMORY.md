@@ -10,6 +10,34 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-09 — Seru-Seru RUN pindah ke `seruserurun.my.id`; `runfornation.my.id` kembali ke website RFN
+
+**Keputusan (Rafi).** "UI-nya berubah menjadi runfornation lagi aja", dan website Seru-Seru RUN
+"upload di domain baru aja". Alasannya tidak disebutkan. Ini mencabut keputusan 3 Des 2026 (Seru-Seru
+RUN menimpa `runfornation.my.id`) dan menyelesaikan penundaan domain 7 Des 2026.
+
+**Pilihan hosting (Rafi).** Domain dibeli di Hostinger, tapi websitenya tetap di cPanel DomaiNesia
+sebagai Addon Domain. Paket hosting Hostinger tidak dibeli: cukup satu A record yang diarahkan ke
+server DomaiNesia.
+
+**Yang dilakukan** (lewat cPanel & hPanel yang dibuka Rafi):
+- Addon domain `seruserurun.my.id` → `public_html/seruserurun`, build hari itu diunggah ke sana
+  (pendaftaran masih ditutup, pesan "Top up dulu"). Kode tidak berubah.
+- A record `@` di Hostinger diganti dari IP parkir ke `103.147.154.185` (TTL 300; hPanel menolak
+  TTL di bawah 60).
+- `dist-runfornation-2026.zip` diekstrak ke `public_html/runfornation` tanpa `.htaccess`-nya.
+- Sertifikat SSL terbit, http dialihkan ke https, cache Nginx yang basi dibersihkan.
+
+**Urutan yang dipakai, dan kenapa.** Domain baru disiapkan dan dicek dulu, baru domain lama
+dikembalikan, supaya Seru-Seru RUN tidak sempat hilang dari internet.
+
+**Konsekuensi.**
+- Build repo ini sekarang diunggah ke **`public_html/seruserurun`**. Mengunggahnya ke
+  `public_html/runfornation` berarti menimpa website RFN lagi.
+- Link atau iklan Seru-Seru RUN yang sudah tersebar dengan alamat `runfornation.my.id` kini membuka
+  website Run For Nation. Perlu diganti ke `seruserurun.my.id`.
+- Empat jebakan addon domain yang ditemui hari itu dicatat di `KNOWLEDGE.md` §7.
+
 ### 2026-12-07 — Pendaftaran dimatikan sementara ("Top up dulu"); domain baru ditunda
 
 **Keputusan (Rafi).** Matikan pendaftaran sementara dan tampilkan pesan "Top up dulu, pendaftaran

@@ -8,7 +8,8 @@ sesuatu jadi begitu dicatat di [`MEMORY.md`](MEMORY.md).
 > karang.** Angka harga, nomor rekening, dan link form adalah hal yang langsung dilihat dan
 > ditransfer orang; salah satu digit berarti uang nyasar.
 
-Terakhir diverifikasi: **24 November 2026** (§1: **3 Desember 2026**; §10: **4 Desember 2026**).
+Terakhir diverifikasi: **24 November 2026** (§1 & §7: **9 Desember 2026**; §10: **9 Desember 2026**
+untuk domain, **4 Desember 2026** untuk sisanya).
 
 ---
 
@@ -20,8 +21,8 @@ Project ini bukan satu produk. Ada tiga lini, dan agent sering tertukar:
 |---|---|---|---|
 | Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K | Seru-Seru RUN |
 | Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 4 April 2027 |
-| Medium | Dulu website ini; kode terakhir di commit `ed5d8d9` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
-| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | **Live** di `runfornation.my.id` sejak 5 Des 2026; pendaftaran dimatikan sementara 7 Des 2026 |
+| Medium | Dulu website ini; kode terakhir di commit `ed5d8d9`. Sejak 9 Des 2026 tayang lagi di `runfornation.my.id` dari arsip `dist-runfornation-2026.zip` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
+| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | **Live** di `seruserurun.my.id` sejak 9 Des 2026 (5–9 Des 2026 sempat di `runfornation.my.id`); pendaftaran dimatikan sementara 7 Des 2026 |
 | Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 | Single Rp160.000 · Couple Rp310.000 · Family Rp600.000 |
 | Detail | §2 | §3–§4 | §10 |
 
@@ -147,6 +148,39 @@ build. Isinya (1) pengalihan short link `/RFNVirtual` → Google Form Virtual Ru
 fallback supaya path apa pun (mis. link `/payment` lama) menampilkan website, bukan 404. Untuk mengganti
 tujuan link, edit baris itu di `.htaccess` server (jangan menimpa seluruh file). Di File Manager
 DomaiNesia, nyalakan **Show Hidden Files** dulu: file berawalan titik tersembunyi.
+
+**Dua domain di satu akun cPanel (sejak 9 Des 2026).**
+
+| Domain | Document root | Isi | Domain dibeli di | DNS |
+|---|---|---|---|---|
+| `seruserurun.my.id` | `public_html/seruserurun` | Seru-Seru RUN (build repo ini) | **Hostinger** (terdaftar 9 Des 2026, habis 9 Des 2029) | Nameserver Hostinger; A `@` → `103.147.154.185`, `www` CNAME ke domain utama. Diubah di hPanel → Domains → DNS/Nameserver |
+| `runfornation.my.id` | `public_html/runfornation` | Website Run For Nation 2026 (`dist-runfornation-2026.zip`) | (tidak berubah) | (tidak berubah) |
+
+- `seruserurun.my.id` adalah **Addon Domain** di cPanel yang sama. Paket hosting Hostinger **tidak**
+  dibeli: Hostinger hanya tempat domain dan DNS-nya. Dicek di hPanel dan WHOIS 9 Des 2026: status
+  domain **aktif**, tidak ada verifikasi yang menunggu, perpanjangan otomatis **mati** (domain sudah
+  dibayar sampai Des 2029; setelah itu harus diperpanjang sendiri).
+- **Jebakan saat membuat addon domain** (semuanya terjadi 9 Des 2026):
+  1. Folder baru langsung diisi cPanel dengan `.htaccess` (blok PHP), `.user.ini`, `php.ini`. Zip
+     build yang memuat `.htaccess` **menimpa** file itu saat diekstrak. Susunan akhir `.htaccess` di
+     `public_html/seruserurun` dibuat sama dengan folder RFN: blok *Force to HTTPS* → blok PHP cPanel →
+     isi `public/.htaccess`.
+  2. Tombol *Force HTTPS Redirect* di halaman Domains **tidak tersedia** untuk addon domain di akun
+     ini. Pengalihan http → https memakai blok `# BEGIN Force to HTTPS` di `.htaccess`.
+  3. AutoSSL jalan sendiri saat domain dibuat dan **gagal** kalau DNS belum mengarah ke server. Di
+     tema DomaiNesia tombol *Run AutoSSL* tidak ada; pemeriksaan ulang dipicu lewat fungsi cPanel
+     `SSL/start_autossl_check` dari sesi cPanel yang sedang login. Sertifikat Let's Encrypt terbit
+     beberapa menit kemudian (berlaku sampai 9 Mar 2027, diperpanjang otomatis).
+  4. Folder kosong sempat dibuka sebelum diisi, jadi cache Nginx menyimpan halaman "Index of /" untuk
+     `http://seruserurun.my.id/` dan terus menyajikannya (`X-Dynamic-Cache: STALE`) walau isinya sudah
+     benar. Obatnya: cPanel → **Nginx Cache** → *Purge Cache* pada domain itu. **Isi foldernya dulu,
+     baru buka domainnya.**
+- Dicek dengan `curl` 9 Des 2026 pagi: `https://seruserurun.my.id/` 200 (judul Seru-Seru RUN),
+  `www` 200, http → https 301, path acak 200 (SPA fallback); `https://runfornation.my.id/` 200 (judul
+  Run For Nation), `/payment` 200, `/RFNVirtual` 302 ke form Virtual Run.
+- Di `public_html/runfornation` masih ada sisa build Seru-Seru RUN yang tidak dipakai halaman mana pun
+  (`seru-icon.png`, bundle di `assets/`, dan `deploy.zip` dari 7 Des). Tidak berbahaya; boleh dihapus
+  kalau Rafi mau merapikan.
 
 **Fakta server (dicek langsung di cPanel 5 Des 2026):**
 - Document root `runfornation.my.id` = **`public_html/runfornation`**. `public_html` = website utama
@@ -333,7 +367,6 @@ ikuti dia, atau minta screenshot halaman edit form-nya.
 
 | Hal | Keadaan (per 3 Des 2026 kecuali disebut lain) |
 |---|---|
-| Domain `seruserurun.my.id` | Diminta Rafi 7 Des 2026 sebagai alamat baru. **Belum aktif**: DNS kosong saat dicek 7 Des 2026. Semua sebutan domain di repo tetap `runfornation.my.id` sampai domain itu resolve dan hostingnya siap |
 | Pengerasan keamanan: anti-spam, publikasi CSV RFN, header keamanan, Pixel AAM, 2FA | **Belum dikerjakan** (5 Des 2026). Daftar, urutan, dan rencananya di `security.md` §10 |
 | Petugas pemeriksa bukti transfer & kolom Status Bayar | Belum ditentukan. Ditanyakan ke Bang Heri lewat laporan 5 Des 2026 |
 | Teks "Pernyataan Tanggung Jawab Peserta" | Teks asli form RFN tidak tersimpan di repo maupun sheet. Teks sementara ada di `PARTICIPANT_STATEMENT` (`src/config/event.js`): **minta panitia memeriksa** |
@@ -347,7 +380,7 @@ ikuti dia, atau minta screenshot halaman edit form-nya.
 |---|---|
 | Rekening transfer | **BSI 2024232215 a.n. Yahya Organizer**, sama dengan lini A & B |
 | Ukuran jersey | **M, L, XL** dewasa unisex, sama dengan jersey RFN 2026. Tidak ada S, XXL, atau ukuran anak |
-| Alamat website | **Menimpa `runfornation.my.id`.** Website RFN diarsipkan dulu di `dist-runfornation-2026.zip` |
+| Alamat website | ~~Menimpa `runfornation.my.id`~~ (dicabut 9 Des 2026). **Sekarang `seruserurun.my.id`**; `runfornation.my.id` dikembalikan ke website RFN dari `dist-runfornation-2026.zip`. Detail di §7 |
 | Isi & bentuk form (malam) | **Mengikuti Google Form RFN**, termasuk NIK. Mencabut keputusan pagi yang sengaja tidak meminta NIK, alamat, tanggal lahir, dan golongan darah |
 | Golongan darah (malam, setelahnya) | **Tidak ditanyakan.** Rafi: "ini enggak usah, intinya samakan seperti [Google Form RFN]" |
 | Animasi (malam) | Rafi minta Beranda diberi animasi ("munculkan animation graphic") dan kartu harga diperbagus. Wujudnya ada di kode (`App.css`, blok HERO & HARGA TIKET) |

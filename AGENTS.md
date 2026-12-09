@@ -35,9 +35,11 @@ Jalankan `npm test` setelah mengubah harga, ukuran jersey, form, atau `apps-scri
    atau nomor di komponen, dan jangan menambah flag baru di tempat lain.
 3. **Jangan pernah memakai link CSV sheet respons mentah.** Hanya sheet turunan berisi kolom
    publik. Periksa header kolomnya sebelum dipakai. Repo ini punya riwayat kebocoran data nyata.
-4. **Push ≠ live.** Domain `runfornation.my.id` ada di DomaiNesia, bukan GitHub Pages. Perubahan
-   baru tayang setelah `dist/` diupload manual ke **`public_html/runfornation`** (bukan
-   `public_html`: itu website universitas). Jangan melaporkan sesuatu sudah live tanpa itu.
+4. **Push ≠ live.** Sejak 9 Des 2026 website ini tayang di `seruserurun.my.id` (DomaiNesia, bukan
+   GitHub Pages). Perubahan baru tayang setelah `dist/` diupload manual ke
+   **`public_html/seruserurun`**. Bukan `public_html` (website universitas) dan bukan
+   `public_html/runfornation` (website RFN lama, tayang lagi di `runfornation.my.id`). Jangan
+   melaporkan sesuatu sudah live tanpa itu.
 5. **Jangan mengarang angka, tanggal, nomor rekening, atau link.** Kalau tidak ada di
    `KNOWLEDGE.md` atau di kode — tanya.
 6. **`dist/` dan `dist.zip` hasil build** — jangan diedit manual.

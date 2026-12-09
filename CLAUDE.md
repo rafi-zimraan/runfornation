@@ -24,6 +24,9 @@ Sejak **3 Desember 2026** website ini dipakai untuk **Seru-Seru RUN** (5KM, 4 Ap
 Ismuhu Yahya): satu halaman berisi info event, harga tiket, benefit, dan **form pendaftaran milik
 sendiri** yang datanya masuk ke Google Spreadsheet. Tidak ada lagi Google Form di website.
 
+Sejak **9 Desember 2026** website ini tayang di **`seruserurun.my.id`**. Domain lama
+`runfornation.my.id` kembali menampilkan website Run For Nation (lihat *Deploy*).
+
 Sebelumnya repo ini berisi landing page **Run For Nation: Spirit of Culture 2026**. Kode terakhirnya
 ada di commit `ed5d8d9`.
 
@@ -178,9 +181,16 @@ npm test          # Jalankan unit test
 
 ## Deploy
 
-> ⚠️ **Push ≠ live.** Domain `runfornation.my.id` dilayani **DomaiNesia**, bukan GitHub Pages.
+> ⚠️ **Push ≠ live.** Domain `seruserurun.my.id` dilayani **DomaiNesia**, bukan GitHub Pages.
 > GitHub Actions hanya mengisi branch `gh-pages` yang tidak dipakai domain. Perubahan baru benar-benar
 > tayang setelah langkah manual di bawah. Jangan melaporkan sesuatu "sudah live" hanya karena CI hijau.
+
+**Dua domain, dua folder (sejak 9 Des 2026).** Jangan tertukar:
+
+| Domain | Folder di server | Isinya |
+|---|---|---|
+| `seruserurun.my.id` | `public_html/seruserurun` | **Website ini** (Seru-Seru RUN) |
+| `runfornation.my.id` | `public_html/runfornation` | Website Run For Nation 2026 dari `dist-runfornation-2026.zip`. **Bukan** tujuan build repo ini |
 
 **Otomatis (branch `gh-pages` saja):** setiap push ke `main` men-trigger GitHub Actions
 (`.github/workflows/deploy.yml`) yang build lalu deploy ke GitHub Pages — berguna untuk preview,
@@ -190,32 +200,35 @@ dan untuk mendapat URL publik aset lewat `raw.githubusercontent.com`.
 1. Jalankan `npm run build`
 2. Zip isi `dist/` **tanpa** `.htaccess`:
    `(cd dist && zip -r ../deploy.zip . -x '.DS_Store' -x '.htaccess')`
-3. cPanel DomaiNesia → File Manager → **`public_html/runfornation`** → Upload → Extract → buang zip-nya.
+3. cPanel DomaiNesia → File Manager → **`public_html/seruserurun`** → Upload → Extract → buang zip-nya.
 
-> ⚠️ Document root `runfornation.my.id` adalah **`public_html/runfornation`**. `public_html` sendiri
-> adalah website utama universitas, dan folder lain di dalamnya milik situs lain. Jangan pernah
-> mengekstrak ke `public_html/`.
+> ⚠️ Document root `seruserurun.my.id` adalah **`public_html/seruserurun`**. `public_html` sendiri
+> adalah website utama universitas, dan folder lain di dalamnya milik situs lain (termasuk
+> `public_html/runfornation` = website RFN). Jangan pernah mengekstrak ke `public_html/`, dan jangan
+> mengekstrak build repo ini ke `public_html/runfornation`.
 
-`.htaccess` di server berisi aturan paksa HTTPS + blok PHP buatan cPanel, **ditambah** isi
-`public/.htaccess` (short link `/RFNVirtual` + SPA fallback) sejak 5 Des 2026. Kalau
+`.htaccess` di kedua folder berisi aturan paksa HTTPS + blok PHP buatan cPanel, **ditambah** isi
+`public/.htaccess` (short link `/RFNVirtual` + SPA fallback + `Cache-Control`). Kalau
 `public/.htaccess` berubah, tempel perubahan itu ke bagian bawah file di server; jangan menimpa
 seluruh file. Di File Manager, nyalakan **Show Hidden Files**. Detail di `KNOWLEDGE.md` §7.
 
-Tampilan belum berubah setelah upload? Cek server dulu (`curl -s https://runfornation.my.id/ | grep
+Tampilan belum berubah setelah upload? Cek server dulu (`curl -s https://seruserurun.my.id/ | grep
 title`). Kalau server sudah benar, itu cache browser: **Cmd+Shift+R**, jangan upload ulang
-(`KNOWLEDGE.md` §7). Ekstrak tidak menghapus file lama di `assets/` server (`security.md` §10).
+(`KNOWLEDGE.md` §7). Kalau server sendiri yang masih menyajikan halaman lama, bersihkan lewat cPanel →
+**Nginx Cache** → Purge Cache pada domainnya. Ekstrak tidak menghapus file lama di `assets/` server
+(`security.md` §10).
 
 ---
 
 ## dist.zip — Untuk Apa?
 
 `dist.zip` adalah hasil kompres dari folder `dist/` (production build). Digunakan untuk:
-- **Upload manual ke hosting** — extract di `public_html/runfornation` (lihat *Deploy*)
+- **Upload manual ke hosting** — extract di `public_html/seruserurun` (lihat *Deploy*)
 - **Backup build** sebelum deploy
 - **Bukan** file khusus untuk iklan — untuk iklan, yang dibutuhkan adalah URL website yang sudah live
 
 Cara generate ulang (isi `dist/` harus di akar zip, bukan di dalam folder `dist/`, supaya hasil
-extract di `public_html/runfornation` langsung berisi `index.html`):
+extract di `public_html/seruserurun` langsung berisi `index.html`):
 ```bash
 npm run build
 rm -f dist.zip && (cd dist && zip -r ../dist.zip . -x '.DS_Store')
@@ -223,8 +236,9 @@ unzip -l dist.zip | grep htaccess   # harus ada
 ```
 
 **`dist-runfornation-2026.zip`** berisi website Run For Nation 2026 terakhir (commit `ed5d8d9`,
-identik dengan build ulangnya). Untuk mengembalikan website RFN: upload & extract file itu ke
-`public_html/runfornation` dengan cara yang sama (lewati `.htaccess`-nya). Jangan dibuat ulang dari kode sekarang.
+identik dengan build ulangnya). **Inilah yang tayang di `runfornation.my.id` sejak 9 Des 2026.** Untuk
+memasangnya lagi: upload & extract file itu ke `public_html/runfornation` dengan cara yang sama
+(lewati `.htaccess`-nya). Jangan dibuat ulang dari kode sekarang.
 
 ---
 
