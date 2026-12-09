@@ -10,6 +10,20 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-09 — Pendaftaran dibuka lagi
+
+**Keputusan (Rafi).** Setelah melihat website live, Rafi meminta "munculkan di server" dan memilih
+**buka form pendaftaran** saat ditanya maksudnya. Ini mencabut penutupan sementara 7 Des 2026
+("Top up dulu"). Alasannya, termasuk apakah top up-nya sudah dilakukan, tidak disebutkan.
+
+**Yang diubah.** `IS_REGISTRATION_OPEN` → `true`. `REGISTRATION_CLOSED_MESSAGE` dibiarkan, jadi
+menutup lagi cukup membalik saklar. Apps Script dan endpoint tidak berubah: tidak perlu menerbitkan
+versi baru atau mengirim pendaftaran uji.
+
+**Konsekuensi.** Peserta bisa mendaftar dan mentransfer lagi lewat `seruserurun.my.id`. Celah di
+`internal/docs/security.md` §10 (anti-spam, dst.) masih terbuka, sama seperti saat pendaftaran
+pertama kali dibuka 5 Des 2026.
+
 ### 2026-12-09 — Seru-Seru RUN pindah ke `seruserurun.my.id`; `runfornation.my.id` kembali ke website RFN
 
 **Keputusan (Rafi).** "UI-nya berubah menjadi runfornation lagi aja", dan website Seru-Seru RUN

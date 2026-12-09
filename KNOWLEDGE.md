@@ -22,7 +22,7 @@ Project ini bukan satu produk. Ada tiga lini, dan agent sering tertukar:
 | Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K | Seru-Seru RUN |
 | Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 4 April 2027 |
 | Medium | Dulu website ini; kode terakhir di commit `ed5d8d9`. Sejak 9 Des 2026 tayang lagi di `runfornation.my.id` dari arsip `dist-runfornation-2026.zip` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
-| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | **Live** di `seruserurun.my.id` sejak 9 Des 2026 (5–9 Des 2026 sempat di `runfornation.my.id`); pendaftaran dimatikan sementara 7 Des 2026 |
+| Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | **Live** di `seruserurun.my.id` sejak 9 Des 2026 (5–9 Des 2026 sempat di `runfornation.my.id`); pendaftaran sempat dimatikan 7–9 Des 2026, **dibuka lagi 9 Des 2026** |
 | Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 | Single Rp160.000 · Couple Rp310.000 · Family Rp600.000 |
 | Detail | §2 | §3–§4 | §10 |
 
@@ -322,9 +322,10 @@ peserta (20 kolom, terakhir "Bukti Transfer"). Langkah pasang ada di bagian atas
 `apps-script/registrasi.gs`. **Bukti transfer wajib diunggah di form** (sejak 4 Des 2026) dan disimpan
 Apps Script ke folder Drive; link file-nya masuk kolom "Bukti Transfer" di baris peserta pertama.
 
-**Status 7 Des 2026:** pendaftaran **dimatikan sementara** (`IS_REGISTRATION_OPEN = false`). Website
-menampilkan "Top up dulu, pendaftaran belum bisa dibuka." Form dan Apps Script tidak dihapus; membuka
-lagi = ubah saklar ke `true` di `src/config/event.js` lalu deploy ulang.
+**Status 9 Des 2026:** pendaftaran **dibuka lagi** (`IS_REGISTRATION_OPEN = true`). Pada 7–9 Des 2026
+sempat dimatikan dengan pesan "Top up dulu, pendaftaran belum bisa dibuka."; teks itu tetap disimpan
+di `REGISTRATION_CLOSED_MESSAGE`. Menutup lagi = ubah saklar ke `false` di `src/config/event.js` lalu
+deploy ulang.
 
 **Tempat data (terpasang & diuji 4–5 Des 2026, semua di akun Google pribadi Rafi):**
 - Spreadsheet "Pendaftaran Seru-Seru RUN 2027", tab `Peserta` (tab `Sheet1` kosong, sisa sheet baru,

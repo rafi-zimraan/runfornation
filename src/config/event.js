@@ -9,9 +9,9 @@
 
 /**
  * Saklar pendaftaran. false = form diganti pemberitahuan REGISTRATION_CLOSED_MESSAGE.
- * Dimatikan 7 Des 2026 atas permintaan Rafi: pendaftaran belum bisa dibuka sebelum top up.
+ * Dimatikan 7 Des 2026 ("Top up dulu"), dibuka lagi 9 Des 2026; keduanya atas permintaan Rafi.
  */
-export const IS_REGISTRATION_OPEN = false;
+export const IS_REGISTRATION_OPEN = true;
 
 /**
  * Teks pemberitahuan saat pendaftaran dimatikan (IS_REGISTRATION_OPEN = false).

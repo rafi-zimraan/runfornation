@@ -88,9 +88,9 @@ runfornation/
 Harga, tanggal, kontak, ukuran jersey, dan tiga saklar ada di sini. Jangan menulis angka atau nomor
 di komponen.
 
-| Konstanta | Arti | Status 7 Des 2026 |
+| Konstanta | Arti | Status 9 Des 2026 |
 |---|---|---|
-| `IS_REGISTRATION_OPEN` | `false` = form diganti pesan `REGISTRATION_CLOSED_MESSAGE` | **`false`** — dimatikan sementara 7 Des 2026 ("Top up dulu") |
+| `IS_REGISTRATION_OPEN` | `false` = form diganti pesan `REGISTRATION_CLOSED_MESSAGE` | **`true`** — dibuka lagi 9 Des 2026 (7–9 Des dimatikan dengan pesan "Top up dulu") |
 | `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **terpasang & diuji** (deployment "Website Seru-Seru RUN v1"; lokasi Spreadsheet & folder Drive di `KNOWLEDGE.md` §10) |
 | `PAYMENT` | Rekening transfer | BSI 2024232215 a.n. Yahya Organizer (sama dengan RFN, dikonfirmasi Rafi) |
 
