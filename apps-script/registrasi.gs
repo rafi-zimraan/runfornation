@@ -50,7 +50,7 @@ const PAKET = {
 };
 const UKURAN = ["M", "L", "XL"];
 const JENIS_KELAMIN = ["Laki-laki", "Perempuan"];
-const TANGGAL_LOMBA = "2027-04-04";
+const TANGGAL_LOMBA = "2027-04-25";
 
 // Harus sama dengan BUKTI_TYPES & BUKTI_MAX_BYTES di src/lib/registration.js.
 const BUKTI_TIPE = {

@@ -1,6 +1,6 @@
 # Seru-Seru RUN
 
-> Run, Smile, Repeat. 5KM, 4 April 2027, Halaman Ismuhu Yahya.
+> Run, Smile, Repeat. 5KM, 25 April 2027, Halaman Ismuhu Yahya.
 
 Website pendaftaran Seru-Seru RUN. Peserta mengisi data langsung di halaman, dan datanya masuk ke
 Google Spreadsheet panitia lewat Google Apps Script. Sebelum 3 Desember 2026 repo ini berisi website

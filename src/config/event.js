@@ -38,9 +38,9 @@ export const EVENT = {
   name: "Seru-Seru RUN",
   tagline: "Run, Smile, Repeat",
   distance: "5KM",
-  date: "4 April 2027",
+  date: "25 April 2027",
   /** Tanggal yang sama untuk hitung mundur dan nama hari (WIB). */
-  isoDate: "2027-04-04",
+  isoDate: "2027-04-25",
   location: "Halaman Ismuhu Yahya",
   headline: "Bukan Sekadar Lari, Ini Tentang Kebersamaan!",
   intro:

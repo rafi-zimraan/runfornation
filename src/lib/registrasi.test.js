@@ -189,7 +189,7 @@ describe("apps-script/registrasi.gs", () => {
 
   it("usia dihitung server pada hari lomba, bukan dari isian website", () => {
     const p = pesertaValid();
-    post(valid({ peserta: [{ ...p, tanggalLahir: "2000-04-04" }, { ...p, nik: "6171010101900009", tanggalLahir: "2000-04-05" }] }));
+    post(valid({ peserta: [{ ...p, tanggalLahir: "2000-04-25" }, { ...p, nik: "6171010101900009", tanggalLahir: "2000-04-26" }] }));
     expect(rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Usia Saat Lomba")])).toEqual([27, 26]);
   });
 
@@ -279,8 +279,8 @@ describe("validasi form", () => {
     ["29-02-2001", "31-04-1995", "00-01-1995", "17-13-1995", "01-01-1919", "04-12-2026", "17-8-1995"].forEach(
       (t) => expect(parseBirthDate(t, now), t).toBeNull()
     );
-    expect(ageOnEventDay({ y: 2000, m: 4, d: 4 })).toBe(27);
-    expect(ageOnEventDay({ y: 2000, m: 4, d: 5 })).toBe(26);
+    expect(ageOnEventDay({ y: 2000, m: 4, d: 25 })).toBe(27);
+    expect(ageOnEventDay({ y: 2000, m: 4, d: 26 })).toBe(26);
   });
 
   it("satu bagian per peserta, ditambah bagian paket, kontak, pembayaran, dan kirim", () => {
