@@ -4,9 +4,11 @@ import {
   EVENT,
   GENDERS,
   JERSEY_SIZES,
+  LONG_SLEEVE_FEE,
   PACKAGES,
   PARTICIPANT_STATEMENT,
   PAYMENT,
+  SLEEVES,
   waUrl,
 } from "../../config/event";
 import {
@@ -17,8 +19,9 @@ import {
   errorsForStep,
   formatBirthInput,
   formatRupiah,
-  getPackage,
+  getBill,
   getSteps,
+  needsIdentity,
   normalizeNik,
   parseBirthDate,
   prepareBukti,
@@ -38,6 +41,10 @@ import Success from "./Success";
  */
 
 const intro = (stepId) => {
+  if (stepId.startsWith("peserta."))
+    return needsIdentity(Number(stepId.split(".")[1]))
+      ? "Isi sesuai KTP. Untuk anak, NIK dan tanggal lahir ada di Kartu Keluarga."
+      : "Cukup nama, jenis kelamin, dan pilihan jersey. NIK dan tanggal lahir hanya diminta untuk peserta 1.";
   if (stepId === "paket")
     return "Satu paket untuk 1, 2, atau 4 pelari. Data setiap pelari diisi di bagian berikutnya.";
   if (stepId === "kontak")
@@ -46,7 +53,7 @@ const intro = (stepId) => {
     return "Transfer sesuai total ke rekening di bawah, lalu unggah foto atau screenshot bukti transfernya.";
   if (stepId === "kirim")
     return "Periksa lagi datanya. Begitu terkirim, kode pendaftaranmu langsung muncul.";
-  return "Isi sesuai KTP. Untuk anak, NIK dan tanggal lahir ada di Kartu Keluarga.";
+  return "";
 };
 
 const Banner = () => (
@@ -95,6 +102,31 @@ const PackageQuestion = ({ paket, onChange }) => (
   </div>
 );
 
+const sleeveLabel = (option) =>
+  option === "Panjang" ? (
+    <>
+      Panjang <small className="chip__extra">+{formatRupiah(LONG_SLEEVE_FEE)}</small>
+    </>
+  ) : (
+    "Pendek"
+  );
+
+/** Baris rincian tagihan (di dalam <dl>): harga paket, lalu tambahan lengan panjang kalau ada. */
+const BillRows = ({ bill }) => (
+  <>
+    <dt>
+      Paket {bill.pkg.label} ({bill.pkg.people} orang)
+    </dt>
+    <dd>{formatRupiah(bill.pkg.price)}</dd>
+    {bill.longSleeves > 0 && (
+      <>
+        <dt>Lengan panjang × {bill.longSleeves}</dt>
+        <dd>+{formatRupiah(bill.extra)}</dd>
+      </>
+    )}
+  </>
+);
+
 const PesertaQuestions = ({ index, data, errors, onChange }) => {
   const id = (key) => `peserta.${index}.${key}`;
   const born = parseBirthDate(data.tglLahir);
@@ -111,34 +143,38 @@ const PesertaQuestions = ({ index, data, errors, onChange }) => {
         autoCapitalize="words"
         onChange={onChange("nama")}
       />
-      <TextQuestion
-        id={id("nik")}
-        title="NIK"
-        help="16 angka di KTP atau Kartu Keluarga."
-        value={data.nik}
-        error={errors[id("nik")]}
-        inputMode="numeric"
-        autoComplete="off"
-        meta={data.nik && data.nik.length < 16 ? `${data.nik.length} dari 16 angka` : null}
-        onChange={(value) => onChange("nik")(normalizeNik(value))}
-      />
-      <TextQuestion
-        id={id("tglLahir")}
-        title="Tanggal lahir"
-        help={
-          <>
-            Tanggal-bulan-tahun, contoh <span className="nowrap">07-08-1995</span>.
-          </>
-        }
-        placeholder="DD-MM-YYYY"
-        value={data.tglLahir}
-        error={errors[id("tglLahir")]}
-        inputMode="numeric"
-        autoComplete="off"
-        maxLength={10}
-        meta={born ? `Usia saat lomba: ${ageOnEventDay(born)} tahun` : null}
-        onChange={(value) => onChange("tglLahir")(formatBirthInput(value))}
-      />
+      {needsIdentity(index) && (
+        <>
+          <TextQuestion
+            id={id("nik")}
+            title="NIK"
+            help="16 angka di KTP atau Kartu Keluarga."
+            value={data.nik}
+            error={errors[id("nik")]}
+            inputMode="numeric"
+            autoComplete="off"
+            meta={data.nik && data.nik.length < 16 ? `${data.nik.length} dari 16 angka` : null}
+            onChange={(value) => onChange("nik")(normalizeNik(value))}
+          />
+          <TextQuestion
+            id={id("tglLahir")}
+            title="Tanggal lahir"
+            help={
+              <>
+                Tanggal-bulan-tahun, contoh <span className="nowrap">07-08-1995</span>.
+              </>
+            }
+            placeholder="DD-MM-YYYY"
+            value={data.tglLahir}
+            error={errors[id("tglLahir")]}
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={10}
+            meta={born ? `Usia saat lomba: ${ageOnEventDay(born)} tahun` : null}
+            onChange={(value) => onChange("tglLahir")(formatBirthInput(value))}
+          />
+        </>
+      )}
       <ChoiceQuestion
         name={id("gender")}
         title="Jenis kelamin"
@@ -155,6 +191,16 @@ const PesertaQuestions = ({ index, data, errors, onChange }) => {
         value={data.ukuran}
         error={errors[id("ukuran")]}
         onChange={onChange("ukuran")}
+      />
+      <ChoiceQuestion
+        name={id("lengan")}
+        title="Lengan jersey"
+        help={`Lengan panjang menambah ${formatRupiah(LONG_SLEEVE_FEE)} ke total transfer.`}
+        options={SLEEVES}
+        labelFor={sleeveLabel}
+        value={data.lengan}
+        error={errors[id("lengan")]}
+        onChange={onChange("lengan")}
       />
     </>
   );
@@ -223,7 +269,8 @@ const KontakQuestions = ({ form, errors, set }) => {
 };
 
 /** Total + rekening tujuan, dengan tombol salin nomor rekening untuk peserta di HP. */
-const PaymentInfo = ({ pkg }) => {
+const PaymentInfo = ({ bill }) => {
+  const { pkg } = bill;
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -239,7 +286,12 @@ const PaymentInfo = ({ pkg }) => {
       <p className="paycard__label">
         Total transfer · {pkg.label} {pkg.people} orang
       </p>
-      <p className="paycard__total">{formatRupiah(pkg.price)}</p>
+      <p className="paycard__total">{formatRupiah(bill.total)}</p>
+      {bill.longSleeves > 0 && (
+        <dl className="paycard__lines">
+          <BillRows bill={bill} />
+        </dl>
+      )}
       {PAYMENT ? (
         <dl className="paycard__bank">
           <dt>Bank</dt>
@@ -272,10 +324,10 @@ const PaymentInfo = ({ pkg }) => {
   );
 };
 
-const Review = ({ form, pkg, onEdit }) => (
+const Review = ({ form, bill, onEdit }) => (
   <div className="review">
-    {form.peserta.slice(0, pkg.people).map((p, i) => {
-      const label = pkg.people > 1 ? `Peserta ${i + 1}` : "Peserta";
+    {form.peserta.slice(0, bill.pkg.people).map((p, i) => {
+      const label = bill.pkg.people > 1 ? `Peserta ${i + 1}` : "Peserta";
       const born = parseBirthDate(p.tglLahir);
       return (
         <div className="review__card" key={i}>
@@ -293,17 +345,23 @@ const Review = ({ form, pkg, onEdit }) => (
           </div>
           <p className="review__name">{p.nama}</p>
           <dl className="review__list">
-            <dt>NIK</dt>
-            <dd>{p.nik}</dd>
-            <dt>Lahir</dt>
-            <dd>
-              {p.tglLahir}
-              {born && ` (${ageOnEventDay(born)} th)`}
-            </dd>
+            {needsIdentity(i) && (
+              <>
+                <dt>NIK</dt>
+                <dd>{p.nik}</dd>
+                <dt>Lahir</dt>
+                <dd>
+                  {p.tglLahir}
+                  {born && ` (${ageOnEventDay(born)} th)`}
+                </dd>
+              </>
+            )}
             <dt>Kelamin</dt>
             <dd>{p.gender}</dd>
             <dt>Jersey</dt>
-            <dd>{p.ukuran}</dd>
+            <dd>
+              {p.ukuran} · lengan {p.lengan.toLowerCase()}
+            </dd>
           </dl>
         </div>
       );
@@ -354,8 +412,9 @@ const Review = ({ form, pkg, onEdit }) => (
         </button>
       </div>
       <dl className="review__list">
+        <BillRows bill={bill} />
         <dt>Total</dt>
-        <dd>{formatRupiah(pkg.price)}</dd>
+        <dd>{formatRupiah(bill.total)}</dd>
         <dt>Bukti</dt>
         <dd>{form.bukti?.nama}</dd>
       </dl>
@@ -380,7 +439,8 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
   // mencatat dua kali saat jawaban pertama hilang di jalan.
   const lastAttempt = useRef({ body: "", kode: "" });
 
-  const pkg = getPackage(paket);
+  const bill = getBill(form.peserta, paket);
+  const { pkg } = bill;
   const steps = getSteps(paket);
   const step = steps[Math.min(stepIndex, steps.length - 1)];
   const isLast = step.id === "kirim";
@@ -497,7 +557,8 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
     setSending(true);
     try {
       const reply = await submitRegistration(endpoint, { ...payload, kode });
-      if (reply.ok) setResult({ kode, paket, nama: payload.peserta[0].nama });
+      if (reply.ok)
+        setResult({ kode, paket, nama: payload.peserta[0].nama, longSleeves: bill.longSleeves, total: bill.total });
       else setSendError(reply.error || "Server menolak data ini.");
     } catch (err) {
       console.error("Pendaftaran gagal terkirim:", err);
@@ -535,7 +596,7 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
             </ol>
             <p className="gform__pkg">
               <i className="bx bxs-coupon" aria-hidden="true"></i>
-              {pkg.label} · {formatRupiah(pkg.price)}
+              {pkg.label} · {formatRupiah(bill.total)}
             </p>
           </div>
 
@@ -564,8 +625,9 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
                 />
                 <p className="gform__tip">
                   <i className="bx bxs-id-card" aria-hidden="true"></i>
-                  Siapkan KTP atau Kartu Keluarga setiap peserta. NIK dan tanggal lahir akan
-                  ditanyakan.
+                  Siapkan KTP atau Kartu Keluarga pendaftar. NIK dan tanggal lahir hanya
+                  ditanyakan untuk peserta 1; peserta berikutnya cukup nama, jenis kelamin, dan
+                  pilihan jersey.
                 </p>
               </>
             )}
@@ -584,7 +646,7 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
 
             {step.id === "bayar" && (
               <>
-                <PaymentInfo pkg={pkg} />
+                <PaymentInfo bill={bill} />
                 <FileQuestion
                   id="bukti"
                   title="Bukti transfer"
@@ -601,7 +663,7 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
 
             {isLast && (
               <>
-                <Review form={form} pkg={pkg} onEdit={edit} />
+                <Review form={form} bill={bill} onEdit={edit} />
                 <CheckQuestion
                   id="pernyataan"
                   title="Pernyataan tanggung jawab peserta"
@@ -624,8 +686,9 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
                 <p className="gform__total">
                   <span>
                     Total {pkg.label} · {pkg.people} orang
+                    {bill.longSleeves > 0 && ` + ${bill.longSleeves} lengan panjang`}
                   </span>
-                  <strong>{formatRupiah(pkg.price)}</strong>
+                  <strong>{formatRupiah(bill.total)}</strong>
                 </p>
               </>
             )}

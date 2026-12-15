@@ -57,8 +57,11 @@ export const TextQuestion = ({ id, title, help, error, meta, multiline, optional
   );
 };
 
-/** Pilihan berbentuk tombol (radio): satu ketukan, tanpa membuka daftar pilihan. */
-export const ChoiceQuestion = ({ name, title, help, error, options, value, onChange }) => (
+/**
+ * Pilihan berbentuk tombol (radio): satu ketukan, tanpa membuka daftar pilihan.
+ * `labelFor` opsional: teks tombol berbeda dari nilai yang disimpan ("Panjang" → "Lengan panjang +Rp10.000").
+ */
+export const ChoiceQuestion = ({ name, title, help, error, options, value, onChange, labelFor = (o) => o }) => (
   <div className={cardClass(error)}>
     <p className="q__title" id={`${name}-title`}>
       {title}
@@ -82,7 +85,7 @@ export const ChoiceQuestion = ({ name, title, help, error, options, value, onCha
             checked={value === option}
             onChange={() => onChange(option)}
           />
-          <span>{option}</span>
+          <span>{labelFor(option)}</span>
         </label>
       ))}
     </div>

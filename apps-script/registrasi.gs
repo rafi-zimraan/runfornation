@@ -1,9 +1,13 @@
 /**
  * Seru-Seru RUN: menerima pendaftaran dari website dan menulisnya ke Spreadsheet.
  * Isiannya mengikuti Google Form Run For Nation 2026 (NIK, tanggal lahir, alamat,
- * kontak darurat, club lari), satu baris per peserta. Foto bukti transfer disimpan
+ * kontak darurat, club lari), satu baris per peserta. NIK & tanggal lahir hanya diminta
+ * dari peserta pertama (pendaftar); kolomnya kosong untuk peserta ke-2 sampai ke-4 pada
+ * paket Couple/Family (permintaan Rafi 15 Des 2026). Setiap pelari memilih lengan
+ * pendek atau panjang; lengan panjang menambah BIAYA_LENGAN_PANJANG ke Total Tagihan,
+ * dan pilihannya ditulis di kolom terakhir "Lengan Jersey". Foto bukti transfer disimpan
  * di folder Google Drive "Bukti Transfer - Seru-Seru RUN"; link-nya ada di kolom
- * terakhir.
+ * "Bukti Transfer" (ke-20).
  *
  * CARA PASANG (sekali saja, ±5 menit):
  *  1. Buka https://sheets.new, beri nama mis. "Pendaftaran Seru-Seru RUN".
@@ -29,7 +33,9 @@
  * Edit → Versi baru. Jangan "Deployment baru", karena URL-nya ikut berganti.
  *
  * MERAPIKAN SHEET: boleh mengurutkan, memfilter, dan menambah kolom di sebelah KANAN.
- * Jangan menyisipkan atau memindah 20 kolom pertama; script menulis berdasarkan urutan.
+ * Jangan menyisipkan atau memindah 21 kolom pertama; script menulis berdasarkan urutan.
+ * Sheet yang dibuat sebelum 15 Des 2026 hanya punya 20 judul kolom: ketik "Lengan Jersey"
+ * di sel U1 (kolom ke-21) sebelum menerbitkan versi ini.
  * Folder bukti transfer boleh dipindah atau diganti nama (script mengingat ID-nya),
  * asal tidak dihapus. Kalau terhapus, script membuat folder baru.
  *
@@ -41,14 +47,16 @@
 
 const NAMA_TAB = "Peserta";
 
-// Harus sama dengan src/config/event.js (PACKAGES, JERSEY_SIZES, GENDERS,
-// EVENT.isoDate). registrasi.test.js gagal kalau berbeda.
+// Harus sama dengan src/config/event.js (PACKAGES, JERSEY_SIZES, SLEEVES,
+// LONG_SLEEVE_FEE, GENDERS, EVENT.isoDate). registrasi.test.js gagal kalau berbeda.
 const PAKET = {
   single: { label: "Single", people: 1, price: 160000 },
   couple: { label: "Couple", people: 2, price: 310000 },
   family: { label: "Family", people: 4, price: 600000 },
 };
-const UKURAN = ["M", "L", "XL"];
+const UKURAN = ["S", "M", "L", "XL"];
+const LENGAN = ["Pendek", "Panjang"];
+const BIAYA_LENGAN_PANJANG = 10000;
 const JENIS_KELAMIN = ["Laki-laki", "Perempuan"];
 const TANGGAL_LOMBA = "2027-04-25";
 
@@ -60,8 +68,9 @@ const BUKTI_TIPE = {
 const BUKTI_MAKS_BYTE = 5 * 1024 * 1024;
 const NAMA_FOLDER = "Bukti Transfer - Seru-Seru RUN";
 
-// Satu baris = satu peserta. Tagihan, status, dan bukti transfer hanya di baris
-// pertama tiap kode, jadi kolom "Total Tagihan" bisa langsung dijumlahkan.
+// Satu baris = satu peserta. Tagihan, status, bukti transfer, NIK, tanggal lahir, dan
+// usia hanya di baris pertama tiap kode, jadi kolom "Total Tagihan" bisa langsung
+// dijumlahkan dan NIK yang tersimpan hanya satu per pendaftaran.
 const KOLOM = [
   "Waktu Daftar", "Kode", "Paket", "Total Tagihan", "Status Bayar",
   "Peserta Ke", "Nama Lengkap", "NIK", "Tanggal Lahir", "Usia Saat Lomba",
@@ -69,6 +78,8 @@ const KOLOM = [
   "WhatsApp", "Email", "Alamat Domisili",
   "Kontak Darurat", "HP Darurat", "Hubungan Darurat", "Club Lari",
   "Bukti Transfer",
+  // Ditambahkan 15 Des 2026 di ujung kanan supaya data lama tidak bergeser.
+  "Lengan Jersey",
 ];
 
 /**
@@ -172,15 +183,19 @@ function periksa(d) {
   if (!d || !/^SSR-[A-Z2-9]{6}$/.test(d.kode)) return "Kode pendaftaran tidak valid.";
   if (!Object.prototype.hasOwnProperty.call(PAKET, d.paket)) return "Paket tidak dikenal.";
   if (!Array.isArray(d.peserta) || d.peserta.length !== PAKET[d.paket].people) return "Jumlah peserta tidak sesuai paket.";
-  const nikTerpakai = [];
-  for (const p of d.peserta) {
+  for (let i = 0; i < d.peserta.length; i++) {
+    const p = d.peserta[i];
     if (!p || !teks(p.nama, 3, 100)) return "Nama peserta belum benar.";
-    if (typeof p.nik !== "string" || !/^\d{16}$/.test(p.nik)) return "NIK harus 16 angka.";
-    if (nikTerpakai.indexOf(p.nik) >= 0) return "Satu NIK dipakai dua peserta.";
-    nikTerpakai.push(p.nik);
-    if (!lahir(p.tanggalLahir)) return "Tanggal lahir peserta belum benar.";
+    // NIK & tanggal lahir hanya dari peserta pertama; peserta berikutnya cukup nama,
+    // jenis kelamin, dan ukuran jersey (sama dengan needsIdentity() di website).
+    if (i === 0) {
+      if (typeof p.nik !== "string" || !/^\d{16}$/.test(p.nik)) return "NIK harus 16 angka.";
+      if (!lahir(p.tanggalLahir)) return "Tanggal lahir peserta belum benar.";
+    }
     if (JENIS_KELAMIN.indexOf(p.gender) < 0) return "Jenis kelamin belum dipilih.";
     if (UKURAN.indexOf(p.ukuran) < 0) return "Ukuran jersey tidak tersedia.";
+    // Kiriman dari website versi lama tidak punya `lengan`: dianggap lengan pendek.
+    if (p.lengan !== undefined && LENGAN.indexOf(p.lengan) < 0) return "Pilihan lengan jersey tidak tersedia.";
   }
   if (!hp(d.whatsapp)) return "Nomor WhatsApp belum benar.";
   if (!email(d.email)) return "Email belum benar.";
@@ -208,6 +223,17 @@ function lahir(v) {
   return t;
 }
 
+/** "Panjang" atau "Pendek"; kiriman tanpa pilihan lengan (website lama) = pendek. */
+function lengan(p) {
+  return p.lengan === "Panjang" ? "Panjang" : "Pendek";
+}
+
+/** Harga paket + biaya setiap lengan panjang. Rumusnya sama dengan getBill() di website. */
+function tagihan(d) {
+  const panjang = d.peserta.filter(function (p) { return lengan(p) === "Panjang"; }).length;
+  return PAKET[d.paket].price + panjang * BIAYA_LENGAN_PANJANG;
+}
+
 /** Usia dalam tahun penuh pada hari lomba. Rumusnya sama dengan ageOnEventDay() di website. */
 function usiaSaatLomba(t) {
   const lomba = TANGGAL_LOMBA.split("-").map(Number);
@@ -218,14 +244,16 @@ function buatBaris(d, waktu, linkBukti) {
   const paket = PAKET[d.paket];
   const dua = (n) => (n < 10 ? "0" : "") + n;
   return d.peserta.map((p, i) => {
-    const t = lahir(p.tanggalLahir);
+    // Hanya peserta pertama punya NIK & tanggal lahir; kolom peserta lain sengaja kosong.
+    const t = i === 0 ? lahir(p.tanggalLahir) : null;
     return [
-      waktu, d.kode, paket.label, i === 0 ? paket.price : "", i === 0 ? "Belum dicek" : "",
-      i + 1, aman(p.nama), aman(p.nik), aman(dua(t[2]) + "-" + dua(t[1]) + "-" + t[0]), usiaSaatLomba(t),
+      waktu, d.kode, paket.label, i === 0 ? tagihan(d) : "", i === 0 ? "Belum dicek" : "",
+      i + 1, aman(p.nama), t ? aman(p.nik) : "", t ? aman(dua(t[2]) + "-" + dua(t[1]) + "-" + t[0]) : "", t ? usiaSaatLomba(t) : "",
       p.gender, p.ukuran,
       aman(d.whatsapp), aman(d.email), aman(d.alamat),
       aman(d.daruratNama), aman(d.daruratHp), aman(d.daruratHubungan), aman(d.club),
       i === 0 ? linkBukti : "",
+      lengan(p),
     ];
   });
 }

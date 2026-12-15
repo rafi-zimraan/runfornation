@@ -39,7 +39,7 @@ const Contact = ({
           </h2>
           {showForm && (
             <p className="register__lead">
-              Isi bagian demi bagian. Siapkan KTP atau Kartu Keluarga setiap pelari; sebelum
+              Isi bagian demi bagian. Siapkan KTP atau Kartu Keluarga pendaftar; sebelum
               mengirim, kamu transfer sesuai total lalu mengunggah bukti transfernya.
             </p>
           )}

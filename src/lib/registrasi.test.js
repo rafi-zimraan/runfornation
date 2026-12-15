@@ -2,7 +2,7 @@
 // di server terbukti cocok dengan yang dikirim website.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EVENT, GENDERS, JERSEY_SIZES, PACKAGES } from "../config/event";
+import { EVENT, GENDERS, JERSEY_SIZES, LONG_SLEEVE_FEE, PACKAGES, SLEEVES } from "../config/event";
 import {
   ageOnEventDay,
   BUKTI_MAX_BYTES,
@@ -11,7 +11,9 @@ import {
   createCode,
   emptyForm,
   formatBirthInput,
+  getBill,
   getSteps,
+  needsIdentity,
   normalizeNik,
   normalizePhone,
   parseBirthDate,
@@ -73,7 +75,7 @@ beforeEach(() => {
   const panitia = { createFolder: (name) => makeFolder(name, "PANITIA") };
   gs = new Function(
     "SpreadsheetApp", "PropertiesService", "LockService", "ContentService", "console", "DriveApp", "Utilities",
-    `${source}; return { siapkanSheet, doPost, PAKET, UKURAN, JENIS_KELAMIN, TANGGAL_LOMBA, KOLOM, BUKTI_TIPE, BUKTI_MAKS_BYTE, NAMA_FOLDER };`
+    `${source}; return { siapkanSheet, doPost, PAKET, UKURAN, LENGAN, BIAYA_LENGAN_PANJANG, JENIS_KELAMIN, TANGGAL_LOMBA, KOLOM, BUKTI_TIPE, BUKTI_MAKS_BYTE, NAMA_FOLDER };`
   )(
     {
       getActiveSpreadsheet: () => activeSpreadsheet,
@@ -131,6 +133,7 @@ const valid = (extra, paket = "couple") => {
       tglLahir: "17-08-1995",
       gender: "Laki-laki",
       ukuran: "M",
+      lengan: "Pendek",
     };
   });
   expect(validateRegistration(form, paket)).toEqual({});
@@ -140,11 +143,17 @@ const valid = (extra, paket = "couple") => {
 /** Satu peserta dari payload, untuk dirusak di test penolakan. */
 const pesertaValid = () => valid().peserta[0];
 
+/** Peserta ke-2 dari payload: tanpa NIK & tanggal lahir (needsIdentity). */
+const pesertaKedua = () => valid().peserta[1];
+
 describe("apps-script/registrasi.gs", () => {
   it("harga, ukuran, pilihan, dan tanggal lomba sama dengan config website", () => {
     const web = Object.fromEntries(PACKAGES.map(({ id, ...p }) => [id, p]));
     expect(gs.PAKET).toEqual(web);
     expect(gs.UKURAN).toEqual(JERSEY_SIZES);
+    expect(JERSEY_SIZES[0]).toBe("S"); // permintaan Rafi 15 Des 2026: ukuran mulai dari S
+    expect(gs.LENGAN).toEqual(SLEEVES);
+    expect(gs.BIAYA_LENGAN_PANJANG).toBe(LONG_SLEEVE_FEE);
     expect(gs.JENIS_KELAMIN).toEqual(GENDERS);
     expect(gs.TANGGAL_LOMBA).toBe(EVENT.isoDate);
     expect(Object.keys(gs.BUKTI_TIPE)).toEqual(BUKTI_TYPES);
@@ -163,7 +172,11 @@ describe("apps-script/registrasi.gs", () => {
 
     expect(rows.slice(1).map((r) => ambil(r, "Total Tagihan", "Nama Lengkap", "NIK"))).toEqual([
       [310000, "'Ani Uji", "'6171010101900001"],
-      ["", "'Budi Uji", "'6171010101900002"],
+      ["", "'Budi Uji", ""], // peserta ke-2: tanpa NIK
+    ]);
+    // Tanggal lahir & usia juga hanya di baris pertama.
+    expect(ambil(rows[2], "Tanggal Lahir", "Usia Saat Lomba", "Jenis Kelamin", "Ukuran Jersey")).toEqual([
+      "", "", "Laki-laki", "M",
     ]);
     expect(
       ambil(rows[1], "Tanggal Lahir", "Usia Saat Lomba", "Jenis Kelamin", "Ukuran Jersey")
@@ -175,7 +188,41 @@ describe("apps-script/registrasi.gs", () => {
       ["Belum dicek", "https://drive.google.com/file/d/FILE-1/view"],
       ["", ""],
     ]);
+    expect(rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Lengan Jersey")])).toEqual(["Pendek", "Pendek"]);
+    // Kolom baru hanya boleh ditambahkan di ujung kanan: sheet lama sudah berisi data.
+    expect(gs.KOLOM.slice(19)).toEqual(["Bukti Transfer", "Lengan Jersey"]);
     rows.forEach((r) => expect(r).toHaveLength(gs.KOLOM.length));
+  });
+
+  it("lengan panjang menambah Rp10.000 per jersey ke Total Tagihan, sama dengan hitungan website", () => {
+    const tagihan = () => rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Total Tagihan")]);
+    const lengan = () => rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Lengan Jersey")]);
+
+    const couple = valid({ peserta: [{ ...pesertaValid(), lengan: "Panjang" }, pesertaKedua()] });
+    expect(post(couple).ok).toBe(true);
+    expect(tagihan()).toEqual([320000, ""]);
+    expect(lengan()).toEqual(["Panjang", "Pendek"]);
+    expect(getBill(couple.peserta, "couple")).toMatchObject({ longSleeves: 1, extra: 10000, total: 320000 });
+
+    rows = [];
+    const family = valid({}, "family");
+    family.peserta.forEach((p) => (p.lengan = "Panjang"));
+    expect(post(family).ok).toBe(true);
+    expect(tagihan()).toEqual([640000, "", "", ""]);
+    expect(getBill(family.peserta, "family").total).toBe(640000);
+  });
+
+  it("kiriman website lama tanpa pilihan lengan dianggap lengan pendek", () => {
+    const data = valid();
+    data.peserta.forEach((p) => delete p.lengan);
+    expect(post(data).ok).toBe(true);
+    expect(rows[1][gs.KOLOM.indexOf("Total Tagihan")]).toBe(310000);
+    expect(rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Lengan Jersey")])).toEqual(["Pendek", "Pendek"]);
+  });
+
+  it("ukuran S diterima", () => {
+    expect(post(valid({ peserta: [{ ...pesertaValid(), ukuran: "S" }, pesertaKedua()] })).ok).toBe(true);
+    expect(rows[1][gs.KOLOM.indexOf("Ukuran Jersey")]).toBe("S");
   });
 
   it("bukti transfer disimpan utuh ke folder Drive, diberi nama kode & nama peserta", () => {
@@ -189,8 +236,20 @@ describe("apps-script/registrasi.gs", () => {
 
   it("usia dihitung server pada hari lomba, bukan dari isian website", () => {
     const p = pesertaValid();
-    post(valid({ peserta: [{ ...p, tanggalLahir: "2000-04-25" }, { ...p, nik: "6171010101900009", tanggalLahir: "2000-04-26" }] }));
-    expect(rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Usia Saat Lomba")])).toEqual([27, 26]);
+    const usia = () => rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Usia Saat Lomba")]);
+    post(valid({ peserta: [{ ...p, tanggalLahir: "2000-04-25" }, pesertaKedua()] }));
+    expect(usia()).toEqual([27, ""]); // peserta ke-2 tanpa tanggal lahir
+    rows = [];
+    post(valid({ peserta: [{ ...p, tanggalLahir: "2000-04-26" }, pesertaKedua()] }));
+    expect(usia()).toEqual([26, ""]);
+  });
+
+  it("peserta ke-2 ke atas diterima tanpa NIK & tanggal lahir", () => {
+    const data = valid({}, "family");
+    expect(data.peserta.map((p) => "nik" in p)).toEqual([true, false, false, false]);
+    expect(post(data).ok).toBe(true);
+    const nik = gs.KOLOM.indexOf("NIK");
+    expect(rows.slice(1).map((r) => r[nik])).toEqual(["'6171010101900001", "", "", ""]);
   });
 
   it("kiriman ulang dengan kode sama tidak dicatat dua kali", () => {
@@ -220,7 +279,9 @@ describe("apps-script/registrasi.gs", () => {
 
   it("menolak data yang tidak sesuai tanpa menulis apa pun", () => {
     const p = pesertaValid();
-    const kedua = (ubah) => ({ peserta: [p, { ...p, nik: "6171010101900009", ...ubah }] });
+    const p2 = pesertaKedua();
+    const pertama = (ubah) => ({ peserta: [{ ...p, ...ubah }, p2] });
+    const kedua = (ubah) => ({ peserta: [p, { ...p2, ...ubah }] });
     [
       { paket: "gratis" }, { paket: "constructor" }, { paket: "family" }, { kode: "x" },
       { whatsapp: "123" }, { email: "" }, { email: "bukan-email" }, { email: null },
@@ -228,12 +289,13 @@ describe("apps-script/registrasi.gs", () => {
       { daruratHp: "081234567890" }, // sama dengan nomor WhatsApp pendaftar
       { pernyataan: false }, { setuju: false },
       { peserta: [p, null] },
-      { peserta: [p, { ...p }] }, // NIK kembar
-      kedua({ nama: "B" }), kedua({ nik: "617101010190000" }), kedua({ nik: "61710101019000ab" }),
-      kedua({ nik: 6171010101900009 }), kedua({ tanggalLahir: "1995-02-30" }),
-      kedua({ tanggalLahir: "17-08-1995" }), kedua({ tanggalLahir: "2999-01-01" }),
-      kedua({ tanggalLahir: "1900-01-01" }), kedua({ gender: "Putra" }),
-      kedua({ ukuran: "XXXL" }),
+      pertama({ nama: "B" }), pertama({ nik: "617101010190000" }), pertama({ nik: "61710101019000ab" }),
+      pertama({ nik: 6171010101900009 }), pertama({ nik: undefined }),
+      pertama({ tanggalLahir: "1995-02-30" }), pertama({ tanggalLahir: "17-08-1995" }),
+      pertama({ tanggalLahir: "2999-01-01" }), pertama({ tanggalLahir: "1900-01-01" }),
+      pertama({ tanggalLahir: undefined }),
+      kedua({ nama: "B" }), kedua({ nama: undefined }), kedua({ gender: "Putra" }),
+      kedua({ ukuran: "XXXL" }), kedua({ lengan: "Rompi" }), kedua({ lengan: null }),
       { bukti: null }, { bukti: "ada" }, { bukti: { ...BUKTI_UJI, tipe: "text/html" } },
       { bukti: { ...BUKTI_UJI, tipe: "constructor" } }, { bukti: { ...BUKTI_UJI, data: "" } },
       { bukti: { ...BUKTI_UJI, data: "<script>" } }, { bukti: { ...BUKTI_UJI, data: "abc" } },
@@ -308,6 +370,17 @@ describe("validasi form", () => {
   it("bukti transfer wajib, dan hanya tipe & isinya yang dikirim ke server", () => {
     expect(validateRegistration(emptyForm(), "single").bukti).toBe("Unggah foto atau screenshot bukti transfer.");
     expect(valid().bukti).toEqual({ tipe: "image/png", data: BUKTI_UJI.data });
+  });
+
+  it("NIK & tanggal lahir hanya diminta dari peserta pertama", () => {
+    expect([0, 1, 2, 3].map(needsIdentity)).toEqual([true, false, false, false]);
+    const errors = validateRegistration(emptyForm(), "family");
+    expect(Object.keys(errors).filter((k) => k.endsWith(".nik"))).toEqual(["peserta.0.nik"]);
+    expect(Object.keys(errors).filter((k) => k.endsWith(".tglLahir"))).toEqual(["peserta.0.tglLahir"]);
+    // Peserta ke-2 yang hanya diisi nama, jenis kelamin, dan ukuran sudah valid.
+    expect(Object.keys(errors).filter((k) => k.startsWith("peserta.1."))).toEqual([
+      "peserta.1.nama", "peserta.1.gender", "peserta.1.ukuran", "peserta.1.lengan",
+    ]);
   });
 
   it("hanya memeriksa peserta sebanyak isi paket", () => {

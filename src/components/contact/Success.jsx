@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { CONTACTS, EVENT, waUrl } from "../../config/event";
+import { CONTACTS, EVENT, PARTICIPANT_GROUP_URL, waUrl } from "../../config/event";
 import { formatRupiah, getPackage } from "../../lib/registration";
 
 /**
@@ -19,8 +19,11 @@ const Success = ({ result, onRestart }) => {
     `Kode: ${result.kode}`,
     `Nama: ${result.nama}`,
     `Paket: ${pkg.label} (${pkg.people} orang)`,
-    `Total: ${formatRupiah(pkg.price)}`,
-  ].join("\n");
+    result.longSleeves > 0 && `Lengan panjang: ${result.longSleeves} jersey`,
+    `Total: ${formatRupiah(result.total)}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <div className="gform__body success" ref={ref} tabIndex={-1} role="status">
@@ -33,13 +36,36 @@ const Success = ({ result, onRestart }) => {
         <dd>
           {pkg.label} ({pkg.people} orang)
         </dd>
+        {result.longSleeves > 0 && (
+          <>
+            <dt>Lengan panjang</dt>
+            <dd>{result.longSleeves} jersey</dd>
+          </>
+        )}
         <dt>Total</dt>
-        <dd>{formatRupiah(pkg.price)}</dd>
+        <dd>{formatRupiah(result.total)}</dd>
         <dt>Bukti transfer</dt>
         <dd>
           <i className="bx bx-check-circle" aria-hidden="true"></i> Terkirim
         </dd>
       </dl>
+      {PARTICIPANT_GROUP_URL && (
+        <div className="success__group">
+          <p>
+            <strong>Gabung grup peserta.</strong> Info race pack, jadwal, dan pengumuman{" "}
+            <span className="nowrap">hari H</span> dibagikan di sana.
+          </p>
+          <a
+            className="btn btn--primary"
+            href={PARTICIPANT_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i className="bx bxs-group" aria-hidden="true"></i>
+            Gabung Grup Peserta
+          </a>
+        </div>
+      )}
       <p className="success__next">
         Panitia akan memeriksa bukti transfermu. Ada pertanyaan? Hubungi panitia lewat WhatsApp
         dan sebutkan kode di atas.

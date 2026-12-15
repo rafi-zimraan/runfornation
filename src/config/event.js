@@ -66,8 +66,19 @@ export const BENEFITS = [
   { label: "Doorprize menarik", icon: "bxs-gift" },
 ];
 
-/** Dewasa unisex, sama dengan jersey Run For Nation 2026 (keputusan Rafi 3 Des 2026). */
-export const JERSEY_SIZES = ["M", "L", "XL"];
+/**
+ * Dewasa unisex. 3 Des 2026: M, L, XL seperti RFN 2026. 15 Des 2026: S ditambahkan
+ * (Rafi: "seperti Run For Nation, bisa dari S"), sama dengan jersey RFN Virtual Run.
+ */
+export const JERSEY_SIZES = ["S", "M", "L", "XL"];
+
+/**
+ * Jenis lengan jersey, dipilih per pelari. Lengan panjang menambah LONG_SLEEVE_FEE per
+ * jersey ke total transfer (permintaan Rafi 15 Des 2026). Server menghitung ulang
+ * totalnya sendiri: LENGAN & BIAYA_LENGAN_PANJANG di registrasi.gs harus sama.
+ */
+export const SLEEVES = ["Pendek", "Panjang"];
+export const LONG_SLEEVE_FEE = 10000;
 
 /** Pilihan jenis kelamin, mengikuti Google Form Run For Nation 2026. Juga diperiksa di registrasi.gs. */
 export const GENDERS = ["Laki-laki", "Perempuan"];
@@ -78,6 +89,15 @@ export const GENDERS = ["Laki-laki", "Perempuan"];
  * sementara (3 Des 2026): minta panitia memeriksa sebelum pendaftaran dibuka.
  */
 export const PARTICIPANT_STATEMENT = `Saya menyatakan semua peserta yang saya daftarkan dalam kondisi sehat dan siap berlari ${EVENT.distance}, ikut atas kemauan sendiri, dan akan mengikuti arahan panitia selama acara.`;
+
+/**
+ * Link undangan grup WhatsApp peserta (https://chat.whatsapp.com/...), ditampilkan di halaman
+ * sukses setelah pendaftaran tersimpan. Kosong = tombol grup tidak tampil. Grup "Peserta Seru-Seru
+ * RUN 2027" dibuat Rafi 16 Des 2026. Link ini ikut tertulis di kode website yang bisa dibaca siapa
+ * saja, jadi setelan grup "Require admin approval" harus On supaya admin bisa mencocokkan dengan
+ * pendaftar.
+ */
+export const PARTICIPANT_GROUP_URL = "https://chat.whatsapp.com/BheWOrxG3YrKcxKiUpd8t8";
 
 export const CONTACTS = [
   { label: "Pendaftaran Mandiri", display: "0853-9366-9366", wa: "6285393669366" },

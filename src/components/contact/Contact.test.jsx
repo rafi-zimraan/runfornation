@@ -8,12 +8,17 @@ import Tickets from "../tickets/Tickets";
 // PAYMENT diganti per test: null (rekening belum pasti) atau rekening uji,
 // supaya kedua tampilan tetap teruji apa pun isi config.
 const payment = vi.hoisted(() => ({ value: null }));
+// Link grup WhatsApp peserta: kosong (grup belum dibuat) atau link uji.
+const group = vi.hoisted(() => ({ url: "" }));
 vi.mock("../../config/event", async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
     get PAYMENT() {
       return payment.value;
+    },
+    get PARTICIPANT_GROUP_URL() {
+      return group.url;
     },
   };
 });
@@ -44,12 +49,16 @@ const back = () => user.click(screen.getByRole("button", { name: "Kembali" }));
 const send = () => user.click(screen.getByRole("button", { name: "Kirim Pendaftaran" }));
 const formShown = () => screen.queryByRole("button", { name: "Berikutnya" });
 
-const fillPeserta = async ({ nama, nik, lahir = "17081995", gender = "Perempuan", ukuran = "L" }) => {
+/** Tanpa `nik` = peserta ke-2 dan seterusnya, yang tidak dimintai NIK & tanggal lahir. */
+const fillPeserta = async ({ nama, nik, lahir = "17081995", gender = "Perempuan", ukuran = "L", lengan = "Pendek" }) => {
   await user.type(field("Nama lengkap"), nama);
-  await user.type(field("NIK"), nik);
-  await user.type(field("Tanggal lahir"), lahir);
+  if (nik) {
+    await user.type(field("NIK"), nik);
+    await user.type(field("Tanggal lahir"), lahir);
+  }
   await user.click(screen.getByRole("radio", { name: gender }));
   await user.click(screen.getByRole("radio", { name: ukuran }));
+  await user.click(screen.getByRole("radio", { name: lengan }));
 };
 
 const fillKontak = async () => {
@@ -94,6 +103,7 @@ const completeSingle = async (nama = "Ani Uji") => {
 
 beforeEach(() => {
   payment.value = null;
+  group.url = "";
   user = userEvent.setup();
   Element.prototype.scrollIntoView = vi.fn(); // tidak ada di jsdom
   vi.stubGlobal("fetch", vi.fn());
@@ -158,18 +168,19 @@ describe("Bagian demi bagian", () => {
     expect(screen.getByText("Tanggal lahir ini tidak ada. Periksa lagi.")).toBeInTheDocument();
   });
 
-  it("NIK kembar dan nomor darurat yang sama dengan pendaftar ditolak sebelum dikirim", async () => {
+  it("peserta ke-2 tidak dimintai NIK & tanggal lahir; nomor darurat sama dengan pendaftar ditolak", async () => {
     render(<Page />);
     await user.click(screen.getByRole("radio", { name: /Couple/ }));
     await next();
     await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
     await next();
-    await fillPeserta({ nama: "Budi Uji", nik: "6171010101900001" });
+    expect(screen.getByRole("heading", { name: /Data peserta 2/ })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "NIK" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Tanggal lahir" })).toBeNull();
+    expect(screen.getByText(/NIK dan tanggal lahir hanya diminta untuk peserta 1/)).toBeInTheDocument();
     await next();
-    expect(screen.getByText("NIK ini sama dengan peserta 1.")).toBeInTheDocument();
-
-    await user.clear(field("NIK"));
-    await user.type(field("NIK"), "6171010101900002");
+    expect(screen.getByText("Pilih lengan pendek atau lengan panjang.")).toBeInTheDocument();
+    await fillPeserta({ nama: "Budi Uji" });
     await next();
     await user.type(field("Nomor WhatsApp"), "081234567890");
     await user.type(field("Nomor WhatsApp kontak darurat"), "+62 812 3456 7890");
@@ -235,7 +246,7 @@ describe("Mengirim", () => {
     await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
     await next();
     expect(screen.getByRole("heading", { name: /Data peserta 2/ })).toHaveFocus();
-    await fillPeserta({ nama: "Budi Uji", nik: "6171010101900002", lahir: "01011990", gender: "Laki-laki", ukuran: "XL" });
+    await fillPeserta({ nama: "Budi Uji", gender: "Laki-laki", ukuran: "XL" });
     await next();
     await fillKontak();
     await next();
@@ -259,11 +270,46 @@ describe("Mengirim", () => {
       setuju: true,
     });
     expect(body.peserta).toEqual([
-      { nama: "Ani Uji", nik: "6171010101900001", tanggalLahir: "1995-08-17", gender: "Perempuan", ukuran: "L" },
-      { nama: "Budi Uji", nik: "6171010101900002", tanggalLahir: "1990-01-01", gender: "Laki-laki", ukuran: "XL" },
+      { nama: "Ani Uji", nik: "6171010101900001", tanggalLahir: "1995-08-17", gender: "Perempuan", ukuran: "L", lengan: "Pendek" },
+      { nama: "Budi Uji", gender: "Laki-laki", ukuran: "XL", lengan: "Pendek" }, // tanpa NIK & tanggal lahir
     ]);
     expect(await screen.findByText(body.kode)).toBeInTheDocument();
     expect(within(screen.getByRole("status")).getByText("Rp310.000")).toBeInTheDocument();
+  }, 20000);
+
+  it("lengan panjang menambah Rp10.000 per jersey di Pembayaran, ringkasan, dan halaman sukses", async () => {
+    payment.value = { bank: "BANK UJI", rekening: "000111222", atasNama: "Panitia Uji" };
+    fetch.mockReturnValue(reply({ ok: true }));
+    render(<Page />);
+    await user.click(screen.getByRole("radio", { name: /Couple/ }));
+    await next();
+    await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001", ukuran: "S", lengan: /Panjang/ });
+    await next();
+    await fillPeserta({ nama: "Budi Uji", lengan: /Panjang/ });
+    await next();
+    await fillKontak();
+    await next();
+
+    // Bagian Pembayaran: total sudah termasuk 2 × Rp10.000, dengan rinciannya.
+    expect(screen.getByText("Rp330.000")).toBeInTheDocument();
+    expect(screen.getByText("Lengan panjang × 2")).toBeInTheDocument();
+    expect(screen.getByText("+Rp20.000")).toBeInTheDocument();
+    await uploadBukti();
+    await next();
+
+    // Ringkasan: jersey tiap peserta + total akhir.
+    expect(screen.getByText("S · lengan panjang")).toBeInTheDocument();
+    expect(screen.getByText(/Total Couple · 2 orang \+ 2 lengan panjang/)).toBeInTheDocument();
+    expect(screen.getAllByText("Rp330.000").length).toBeGreaterThan(0);
+    await agree();
+    await send();
+
+    expect(sentBody(0).peserta.map((p) => p.lengan)).toEqual(["Panjang", "Panjang"]);
+    const status = await screen.findByRole("status");
+    expect(within(status).getByText("Rp330.000")).toBeInTheDocument();
+    expect(within(status).getByText("2 jersey")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Hubungi Panitia" });
+    expect(decodeURIComponent(link.href)).toContain("Total: Rp330.000");
   }, 20000);
 
   it("halaman sukses: kode tampil, pesan WhatsApp tanpa NIK, dan bisa mendaftarkan peserta lain", async () => {
@@ -288,6 +334,24 @@ describe("Mengirim", () => {
     await screen.findByRole("link", { name: "Hubungi Panitia" });
     expect(sentBody(1).kode).not.toBe(sentBody(0).kode);
   }, 20000);
+
+  it("link grup peserta: tampil di halaman sukses hanya kalau sudah diisi di config", async () => {
+    fetch.mockReturnValue(reply({ ok: true }));
+    const { unmount } = render(<Page />);
+    await completeSingle();
+    await send();
+    await screen.findByRole("link", { name: "Hubungi Panitia" });
+    expect(screen.queryByRole("link", { name: /Gabung Grup Peserta/ })).toBeNull();
+    unmount();
+
+    group.url = "https://chat.whatsapp.com/UJI123";
+    render(<Page />);
+    await completeSingle();
+    await send();
+    const link = await screen.findByRole("link", { name: /Gabung Grup Peserta/ });
+    expect(link.href).toBe("https://chat.whatsapp.com/UJI123");
+    expect(link.target).toBe("_blank");
+  }, 30000);
 
   it("pernyataan belum dicentang: tidak dikirim", async () => {
     render(<Page />);

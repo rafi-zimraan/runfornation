@@ -856,6 +856,9 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 .chip input,
 .pkg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .chip:hover { border-color: var(--pink-200); }
+/* Tambahan harga di tombol pilihan (lengan panjang), di baris sendiri di bawah nama pilihan */
+.chip > span { text-align: center; }
+.chip__extra { display: block; font-size: 13px; font-weight: 700; color: var(--magenta); white-space: nowrap; }
 /* Dua pilihan (jenis kelamin): dua tombol sama lebar */
 .chips--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 380px; }
 .chip:has(input:checked) { border-color: var(--plum); background: var(--yellow); box-shadow: 3px 3px 0 var(--plum); }
@@ -959,6 +962,15 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 }
 .paycard__label { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .paycard__total { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: clamp(36px, 6vw, 46px); line-height: 1.05; }
+/* Rincian saat ada lengan panjang: paket + tambahan, di bawah total */
+.paycard__lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.paycard__lines dd { text-align: right; }
 .paycard__bank {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -973,7 +985,8 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 .paycard__bank dt { font-weight: 600; color: var(--muted); }
 .paycard__bank dd { font-weight: 800; overflow-wrap: anywhere; }
 .paycard__acc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.paycard__num { font-size: 20px; letter-spacing: 0.04em; user-select: all; }
+/* Nomor rekening tidak boleh terpotong ke baris baru: peserta menyalinnya per angka */
+.paycard__num { font-size: 20px; letter-spacing: 0.04em; white-space: nowrap; user-select: all; }
 .paycard__copy {
   display: inline-flex;
   align-items: center;
@@ -1086,6 +1099,20 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 .success__bill dd { font-weight: 800; text-align: right; }
 .success__bill dd i { color: var(--wa); vertical-align: -2px; }
 .success__next { max-width: 40ch; color: var(--muted); }
+/* Ajakan gabung grup WhatsApp peserta (hanya tampil kalau PARTICIPANT_GROUP_URL diisi) */
+.success__group {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+  padding: 18px 20px;
+  border: 3px solid var(--plum);
+  border-radius: 18px;
+  background: var(--pink-100);
+  box-shadow: 4px 4px 0 var(--plum);
+}
+.success__group p { margin: 0; max-width: 36ch; }
 
 /* ===== FOOTER ===== */
 .footer { padding-top: clamp(56px, 7vw, 88px); background: var(--plum-900); color: #f6dcea; }
@@ -1270,6 +1297,9 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 /* HP sempit (320px): benefit jadi daftar, kartu paket dipadatkan */
 /* HP sempit: logo & stiker banner dikecilkan supaya muat satu baris, garis progres dapat baris sendiri */
 @media (max-width: 420px) {
+  /* Rekening: label di atas nilainya, supaya nomor punya lebar penuh */
+  .paycard__bank { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .paycard__bank dd + dt { margin-top: 8px; }
   .gform__banner { padding: 14px; gap: 10px; }
   .gform__logo { width: 40%; }
   .gform__facts .sticker { min-height: 26px; padding: 4px 8px 3px; border-width: 2px; font-size: 12px; }
