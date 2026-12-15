@@ -10,6 +10,22 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-16 — Laporan form v2 untuk Bang Heri & Bang Wildan
+
+**Permintaan (Rafi).** "Buatkan PDF dan pelaporannya untuk Bang Heri dan Bang Wildan, dan pesan
+WhatsApp-nya." Ini laporan Seru-Seru RUN pertama yang juga ditujukan ke **Bang Wildan** (admin grup
+peserta, nomor Pendaftaran Group).
+
+**Yang dibuat.** `~/Downloads/Laporan Formulir Seru-Seru RUN Diperbarui - 16 Des 2026.pdf` (2 halaman,
+format laporan 5 Des: 6 pekerjaan "Selesai", Sebelum → Sesudah, 3 screenshot HP, tabel total
+transfer) + skrip WA di file `.txt` di folder yang sama.
+
+**Lima hal yang ditanyakan** (masuk tabel "belum diputuskan" di `KNOWLEDGE.md` §10): setelan grup WA,
+foto grup, vendor jersey (S & lengan panjang, cukupkah Rp10.000), poster 25 April, dan cukupkah NIK
+pendaftar saja. Dua yang terakhir disebut di laporan sebagai pertanyaan tambahan dari Claude, karena
+muncul sebagai akibat perubahan form, bukan dari permintaan. Rafi menyetujui isi laporan ("okey
+bagus") tanpa membuang satu pun.
+
 ### 2026-12-16 — Tayang: form v2 (NIK peserta 1, ukuran S, lengan panjang, grup, 25 April)
 
 **Keputusan (Rafi).** Setelah ditanya "langsung live?", Rafi mengirim link sesi cPanel + "nih

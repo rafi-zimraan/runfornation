@@ -112,7 +112,7 @@ redirect ke form (302, <1 detik). Jangan pakai TinyURL anonim untuk link yang di
 | **Bang Heri** (Heri Khairiansyah Ismuhuyahya) | Direktur — **pengambil keputusan** | Semua keputusan desain/konten/harga naik ke dia. Minta arahannya lewat WhatsApp + laporan PDF (lihat `MEMORY.md`). |
 | **Rafi Zimraan** | Yang mengerjakan | Pemilik repo & akun Google form. |
 | **Meli** | Admin peserta | WA 0853-9366-9366, menerima konfirmasi transfer lini A & B. Di poster Seru-Seru RUN nomor ini = **Pendaftaran Mandiri**. |
-| **Wildan** | Kontak panitia | WA 0812-5072-1792 (nama dari README lama). Di poster Seru-Seru RUN nomor ini = **Pendaftaran Group**. |
+| **Bang Wildan** | Kontak panitia | WA 0812-5072-1792 (nama dari README lama). Di poster Seru-Seru RUN nomor ini = **Pendaftaran Group**. Admin grup WA "Peserta Seru-Seru RUN 2027" bersama Bang Heri, dan **ikut menerima laporan Seru-Seru RUN** sejak 16 Des 2026. |
 | **Yahya Organizer** | Pemilik rekening | Nama di rekening BSI 2024232215, dipakai lini A, B, dan C. |
 | **Griya IT Nusantara** | Pembuat website | Credit di footer, `griyaitnusantara.my.id`. |
 
@@ -128,6 +128,12 @@ redirect ke form (302, <1 detik). Jangan pakai TinyURL anonim untuk link yang di
 - `~/Downloads/WhatsApp Image 2026-12-03 at 08.09.46.jpeg` — poster Seru-Seru RUN (1080×1350).
   Logo, foto race pack, dan ikon website **dipotong dari file ini** karena file desain aslinya
   tidak ada. Kalau desainer punya logo asli, ganti `src/assets/Runners/seru-seru-logo.webp`.
+- Laporan & aset Seru-Seru RUN di `~/Downloads/` (tidak di repo, berisi screenshot & data contoh):
+  `Laporan Website Seru-Seru RUN Live - 5 Des 2026.pdf`,
+  `Alur Formulir Seru-Seru RUN - Single, Couple, Family - 16 Des 2026.pdf` (13 halaman, semua bagian
+  form per paket), `Laporan Formulir Seru-Seru RUN Diperbarui - 16 Des 2026.pdf` + `Pesan WA - Laporan
+  Formulir Seru-Seru RUN - 16 Des 2026.txt`, dan folder `Logo Grup WhatsApp Seru-Seru RUN/` (3 opsi
+  640×640 + pratinjau).
 - `public/sizechart-10k-oranye.jpg` — **di dalam repo**, tapi bukan untuk website: file ini
   di-commit supaya punya URL publik (`raw.githubusercontent.com`) untuk disisipkan ke Google Form.
 
@@ -389,6 +395,11 @@ maksimal 1.024 anggota; yang bergabung hanya pendaftar (satu nomor per pendaftar
 |---|---|
 | Pengerasan keamanan: anti-spam, publikasi CSV RFN, header keamanan, Pixel AAM, 2FA | **Belum dikerjakan** (5 Des 2026). Daftar, urutan, dan rencananya di `security.md` §10 |
 | Petugas pemeriksa bukti transfer & kolom Status Bayar | Belum ditentukan. Ditanyakan ke Bang Heri lewat laporan 5 Des 2026 |
+| Setelan grup WA peserta: Require admin approval On, Add new members Only admins | **Belum** (16 Des 2026). Diminta ke admin grup (Bang Heri / Bang Wildan) lewat laporan 16 Des 2026 |
+| Foto grup WA peserta | Belum dipilih. 3 opsi dikirim di laporan 16 Des 2026, rekomendasi Opsi 1 (magenta resmi) |
+| Jersey ukuran S & lengan panjang di vendor, dan cukupkah +Rp10.000 | Belum dikonfirmasi ke vendor. Ditanyakan lewat laporan 16 Des 2026 |
+| Poster dengan tanggal 25 April 2027 | Belum ada. Poster yang beredar masih 4 April; website sudah 25 April (16 Des 2026) |
+| NIK hanya dari pendaftar: cukup untuk asuransi peserta / race pack? | Belum dikonfirmasi. Ditanyakan lewat laporan 16 Des 2026. Kalau tidak cukup, NIK peserta 2–4 diminta manual lewat WA |
 | Teks "Pernyataan Tanggung Jawab Peserta" | Teks asli form RFN tidak tersimpan di repo maupun sheet. Teks sementara ada di `PARTICIPANT_STATEMENT` (`src/config/event.js`): **minta panitia memeriksa** |
 | Jam mulai, batas & kuota pendaftaran, batas usia, ketentuan | Tidak ada di poster |
 | Tambahan desain di luar poster: hitung mundur H-xx, nama hari "Minggu", harga per orang + label "Paling hemat" di Family | Dibuat 3 Des 2026 tanpa diminta. Rafi menilai desainnya "overall bagus" tanpa menolak satu pun, tapi belum disetujui secara khusus. Intro 3 langkah sudah diganti form per bagian |

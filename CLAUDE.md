@@ -274,8 +274,9 @@ Google Form lewat browser otomatis tidak bisa.
 ## Laporan untuk Direktur (Bang Heri)
 
 Setiap batch pekerjaan yang butuh persetujuan dilaporkan sebagai **PDF A4 1–2 halaman** + skrip
-pesan WhatsApp singkat. Contoh terakhir: `~/Downloads/Laporan Update Link & Ongkir Virtual Run -
-20 Nov 2026.pdf`.
+pesan WhatsApp singkat. Untuk Seru-Seru RUN, laporan juga ditujukan ke **Bang Wildan** (sejak 16 Des
+2026). Contoh terakhir: `~/Downloads/Laporan Formulir Seru-Seru RUN Diperbarui - 16 Des 2026.pdf`
+(Virtual Run: `Laporan Update Link & Ongkir Virtual Run - 20 Nov 2026.pdf`).
 
 Cara membuatnya (tidak ada library PDF Python di mesin ini):
 1. Tulis HTML biasa, lalu render dengan Chrome headless:
