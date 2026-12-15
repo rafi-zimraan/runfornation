@@ -20,7 +20,7 @@ File ini fokus ke **kode**. Tiga file pendamping di root menangani sisanya:
 
 ## Ringkasan Project
 
-Sejak **3 Desember 2026** website ini dipakai untuk **Seru-Seru RUN** (5KM, 4 April 2027, Halaman
+Sejak **3 Desember 2026** website ini dipakai untuk **Seru-Seru RUN** (5KM, 25 April 2027, Halaman
 Ismuhu Yahya): satu halaman berisi info event, harga tiket, benefit, dan **form pendaftaran milik
 sendiri** yang datanya masuk ke Google Spreadsheet. Tidak ada lagi Google Form di website.
 
@@ -91,8 +91,9 @@ di komponen.
 | Konstanta | Arti | Status 9 Des 2026 |
 |---|---|---|
 | `IS_REGISTRATION_OPEN` | `false` = form diganti pesan `REGISTRATION_CLOSED_MESSAGE` | **`true`** — dibuka lagi 9 Des 2026 (7–9 Des dimatikan dengan pesan "Top up dulu") |
-| `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **terpasang & diuji** (deployment "Website Seru-Seru RUN v1"; lokasi Spreadsheet & folder Drive di `KNOWLEDGE.md` §10) |
+| `REGISTRATION_ENDPOINT` | URL `/exec` Apps Script | **terpasang & diuji** (deployment "Website Seru-Seru RUN v1", kini **Versi 2** sejak 16 Des 2026; lokasi Spreadsheet & folder Drive di `KNOWLEDGE.md` §10) |
 | `PAYMENT` | Rekening transfer | BSI 2024232215 a.n. Yahya Organizer (sama dengan RFN, dikonfirmasi Rafi) |
+| `PARTICIPANT_GROUP_URL` | Link grup WhatsApp peserta di halaman sukses; kosong = tombol tidak tampil | **terisi** 16 Des 2026 — grup "Peserta Seru-Seru RUN 2027" (setelan grup: admin approval harus On) |
 
 - **`IS_REGISTRATION_OPEN = false`** → seluruh form disembunyikan (termasuk di `npm run dev`), dan
   bagian `#daftar` menampilkan "Pendaftaran belum bisa dibuka" + `REGISTRATION_CLOSED_MESSAGE`
@@ -115,7 +116,11 @@ di komponen.
 - Form diisi per bagian (`getSteps`: paket → satu bagian per peserta → kontak → bayar → periksa &
   kirim).
   Tombol Berikutnya hanya memeriksa isian bagian itu (`errorsForStep`). Pertanyaannya mengikuti
-  Google Form RFN dan memuat **NIK**; daftar lengkapnya di `KNOWLEDGE.md` §10.
+  Google Form RFN dan memuat **NIK**, tapi sejak 15 Des 2026 NIK & tanggal lahir **hanya untuk
+  peserta 1** (`needsIdentity`, sama dengan `periksa()` di `.gs`). Daftar lengkapnya di
+  `KNOWLEDGE.md` §10.
+- **Lengan panjang +Rp10.000 per jersey** (`SLEEVES`, `LONG_SLEEVE_FEE`). Total = `getBill()` di
+  website dan `tagihan()` di `.gs`; jangan menghitung total di komponen dari `pkg.price` saja.
 
 - **Bukti transfer wajib.** `prepareBukti` menerima JPG/PNG/WebP/HEIC/PDF maks 5 MB, foto di atas
   1 MB dikecilkan di browser, lalu dikirim base64 di body yang sama. `simpanBukti` di `.gs` menaruhnya
@@ -130,7 +135,7 @@ di komponen.
 
 ### Mengubah harga, paket, ukuran, atau pilihan jawaban
 Ubah di **dua tempat**: `src/config/event.js` dan `apps-script/registrasi.gs`. `npm test` gagal kalau
-paket, ukuran, jenis kelamin, atau tanggal lomba berbeda. Setelah itu tempel ulang
+paket, ukuran, lengan & biayanya, jenis kelamin, atau tanggal lomba berbeda. Setelah itu tempel ulang
 `.gs` ke editor Apps Script dan terbitkan sebagai **Versi baru** pada deployment yang sama. Test tidak
 bisa mengecek langkah terakhir ini.
 
@@ -158,8 +163,8 @@ npm run test:watch  # Jalankan test dalam mode watch
 
 | File | Yang dijaga |
 |---|---|
-| `src/lib/registrasi.test.js` | Pilihan & harga website = server, isi 20 kolom Spreadsheet, bukti transfer ke Drive (nama file, folder, tidak dobel), usia saat lomba, kiriman ulang, data tidak valid, sheet penuh, format NIK & tanggal lahir |
-| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isian per bagian (bagian kosong tertahan, NIK kembar, Ubah dari ringkasan), kirim, gagal kirim, ditolak server, bagian Pembayaran (rekening, bukti wajib), halaman sukses tanpa NIK |
+| `src/lib/registrasi.test.js` | Pilihan & harga website = server, isi 21 kolom Spreadsheet, NIK & tanggal lahir hanya peserta 1, lengan panjang di Total Tagihan, kiriman lama tanpa lengan, bukti transfer ke Drive (nama file, folder, tidak dobel), usia saat lomba, kiriman ulang, data tidak valid, sheet penuh, format NIK & tanggal lahir |
+| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isian per bagian (bagian kosong tertahan, peserta 2 tanpa NIK, Ubah dari ringkasan), kirim, gagal kirim, ditolak server, bagian Pembayaran (rekening, bukti wajib), total dengan lengan panjang, halaman sukses tanpa NIK |
 | `src/components/header/Header.test.jsx` | Link menu menunjuk section yang ada, menu mobile |
 | `src/lib/eventDate.test.js` | Nama hari event = Minggu, hitung mundur H-xx dihitung di zona WIB |
 

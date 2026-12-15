@@ -10,6 +10,86 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-16 — Tayang: form v2 (NIK peserta 1, ukuran S, lengan panjang, grup, 25 April)
+
+**Keputusan (Rafi).** Setelah ditanya "langsung live?", Rafi mengirim link sesi cPanel + "nih
+lanjutkan".
+
+**Urutan yang dijalankan (16 Des, ±00.40–00.55 WIB).** Judul "Lengan Jersey" diketik di U1 →
+`.gs` ditempel (kode lama di editor dicek dulu: sama persis dengan `HEAD`, jadi bisa dikembalikan
+dari git) → **Versi 2** pada deployment yang sama → uji Couple sungguhan, lalu dibersihkan → upload
+`deploy.zip` ke `public_html/seruserurun`, ekstrak, zip dibuang → dicek dengan `curl`: judul "25 April
+2027", bundle `index-073b3a61.js`.
+
+**Konsekuensi.** Mulai 16 Des 2026 dini hari, tanggal di website 25 April (sebelumnya situs live
+masih 4 April), dan peserta bisa memilih lengan panjang yang mengubah nominal transfer. Mutasi
+rekening yang tidak bulat ke harga paket kini wajar (+Rp10.000 per lengan panjang).
+
+### 2026-12-16 — Tempat link grup WhatsApp peserta di halaman sukses
+
+**Permintaan (Rafi).** "Di akhir nantinya kasih link group", plus rekomendasi logo & nama grup.
+
+**Yang dibuat.** `PARTICIPANT_GROUP_URL` (kosong) di `event.js`; halaman sukses menampilkan kartu
+"Gabung Grup Peserta" hanya kalau link diisi. Tombolnya kuning (`btn--primary`), bukan hijau, supaya
+tidak kembar dengan tombol "Hubungi Panitia". Tiga logo grup dibuat dari logo & warna poster.
+
+**Alasan.** Link ditaruh di halaman sukses, bukan di halaman utama, supaya yang diajak masuk hanya
+yang sudah mendaftar. Tapi link tetap terbaca di kode JavaScript yang publik, jadi penyaringan
+sebenarnya ada di setelan grup ("Setujui anggota baru").
+
+**Lanjutan (16 Des, dini hari).** Rafi membuat grup dengan nama yang direkomendasikan, "Peserta
+Seru-Seru RUN 2027", lalu mengirim link-nya; `?mode=gi_t` (penanda dari tombol bagikan WhatsApp)
+dibuang. Link dicek ke halaman undangan WhatsApp: judulnya cocok. Belum diketahui logo mana yang
+dipasang.
+
+### 2026-12-15 — NIK hanya peserta 1, ukuran mulai S, pilihan lengan panjang +Rp10.000
+
+**Keputusan (Rafi).**
+- "Hilangkan NIK dan tanggal lahir" untuk peserta ke-2 paket Couple (Rafi menyebutnya "double") dan
+  peserta ke-2, 3, 4 paket Family. Hanya peserta 1 (pendaftar) yang masih ditanya.
+- Ukuran jersey "seperti Run For Nation, bisa dari S" → **S, M, L, XL**. Dibaca sebagai ukuran
+  jersey RFN Virtual Run (S/M/L/XL). Chart RFN offline yang lebih lama juga punya XXS, XS, 2X, 3X;
+  itu **tidak** ditambahkan karena Rafi hanya menyebut "dari S".
+- Jersey **lengan panjang menambah Rp10.000** per jersey dan harus "terakumulasi di payment invoice
+  akhirnya". Mencabut sebagian entri 3 Des 2026 malam: lengan panjang dulu tidak diambil karena
+  khusus Boedjang Group.
+
+**Yang diubah.**
+- `needsIdentity(i)` di `registration.js` (= `i === 0`) menentukan siapa yang ditanya NIK & tanggal
+  lahir; `periksa()` di `.gs` memakai aturan yang sama. Pemeriksaan "NIK kembar" dihapus karena
+  tinggal satu NIK per pendaftaran.
+- Setiap pelari memilih lengan **Pendek / Panjang** (wajib, tanpa pilihan bawaan, supaya tidak ada
+  yang "terpilih" lengan pendek tanpa sadar). `getBill()` menjumlahkan harga paket + Rp10.000 per
+  lengan panjang; dipakai di bagian Pembayaran (dengan rincian), ringkasan, halaman sukses, dan pesan
+  WhatsApp. Server menghitung sendiri lewat `tagihan()`.
+- Kolom **"Lengan Jersey" = kolom ke-21 (U)**, di ujung kanan, karena sheet sudah berisi data.
+  Total Tagihan baris pertama kini sudah termasuk biaya lengan panjang.
+- Kiriman tanpa `lengan` (website versi lama yang masih tersimpan di cache browser) diterima sebagai
+  lengan pendek, supaya pendaftaran tidak gagal di masa peralihan.
+- Sekalian: nomor rekening di kartu Pembayaran terpotong dua baris di HP 390 px ("202423221 / 5").
+  Kini satu baris, label di atas nilainya.
+
+**Konsekuensi.**
+- **Urutan deploy penting:** ketik judul "Lengan Jersey" di U1 → tempel `.gs` → Versi baru → baru
+  upload website. Website baru + server lama menolak semua Couple/Family ("NIK harus 16 angka.") dan
+  ukuran S. Server baru + website lama tetap aman.
+- Baris peserta ke-2 dst. kini kosong di kolom NIK, Tanggal Lahir, dan Usia Saat Lomba. Baris yang
+  masuk sebelum perubahan ini tetap berisi NIK.
+- Alur lengkap ketiga paket dipotret ke `~/Downloads/Alur Formulir Seru-Seru RUN - Single, Couple,
+  Family - 16 Des 2026.pdf` (data contoh, kiriman disimulasikan).
+
+### 2026-12-15 — Tanggal event diganti: 4 April → 25 April 2027
+
+**Keputusan (Rafi).** "Ganti tanggalnya menjadi 25 April". Alasannya tidak disebutkan. Hari tetap
+Minggu. Poster 3 Des 2026 masih menulis 4 April, jadi untuk tanggal, poster bukan acuan lagi.
+
+**Yang diubah.** `EVENT.date` & `EVENT.isoDate`, `TANGGAL_LOMBA` di `registrasi.gs`, judul & deskripsi
+`index.html`, dan test. Hitung mundur dan nama hari mengikuti `isoDate`.
+
+**Konsekuensi.** Usia di Spreadsheet dihitung server dari `TANGGAL_LOMBA`, jadi `.gs` harus ditempel
+ulang dan diterbitkan sebagai **Versi baru**. Sebelum itu, peserta yang berulang tahun 5–25 April
+tercatat setahun lebih muda. Baris yang sudah masuk tidak ikut berubah.
+
 ### 2026-12-09 — Pendaftaran dibuka lagi
 
 **Keputusan (Rafi).** Setelah melihat website live, Rafi meminta "munculkan di server" dan memilih
@@ -185,7 +265,8 @@ Form diminta mengikuti format Google Form Run For Nation, dan datanya masuk ke S
   tahun 1970-an di kalender HP merepotkan. Kolomnya merapikan sendiri ("7-8-1995" → "07-08-1995").
 - **NIK & tanggal ditulis sebagai teks** (apostrof) supaya tidak menjadi 6,17E+15 atau dibaca ulang
   oleh Google Sheets.
-- **Usia dihitung server pada 4 April 2027**, bukan dikirim dari browser.
+- **Usia dihitung server pada 4 April 2027** (sejak 15 Des 2026: 25 April 2027), bukan dikirim dari
+  browser.
 
 **Konsekuensi.**
 - Spreadsheet kini memuat **NIK (level Kritis)**. Aturan `internal/docs/security.md` §9 berlaku penuh.

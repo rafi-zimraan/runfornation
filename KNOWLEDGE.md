@@ -20,7 +20,7 @@ Project ini bukan satu produk. Ada tiga lini, dan agent sering tertukar:
 | | **A. Event offline RFN** | **B. Virtual Run** | **C. Seru-Seru RUN** |
 |---|---|---|---|
 | Nama | Run For Nation: Spirit of Culture 2026 | RFN Virtual Run Challenge 10K | Seru-Seru RUN |
-| Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 4 April 2027 |
+| Bentuk | Fun Run 5K & 10K, Pontianak & Kubu Raya | Lari mandiri di mana saja, submit via app | Fun run 5KM, 25 April 2027 |
 | Medium | Dulu website ini; kode terakhir di commit `ed5d8d9`. Sejak 9 Des 2026 tayang lagi di `runfornation.my.id` dari arsip `dist-runfornation-2026.zip` | **Google Form saja** — tidak ada kode di repo | **Website ini** sejak 3 Des 2026 |
 | Status | Pendaftaran **DITUTUP** | Pendaftaran buka **21 Nov – 10 Des 2026** | **Live** di `seruserurun.my.id` sejak 9 Des 2026 (5–9 Des 2026 sempat di `runfornation.my.id`); pendaftaran sempat dimatikan 7–9 Des 2026, **dibuka lagi 9 Des 2026** |
 | Harga | 5K Rp180.000 · 10K Rp225.000 (Normal) | Medal Only Rp69.000 · Medal+Jersey Rp125.000 | Single Rp160.000 · Couple Rp310.000 · Family Rp600.000 |
@@ -306,9 +306,10 @@ nama ±1.100 peserta) tidak lagi dipakai kode mana pun, jadi publikasinya boleh 
 
 ## 10. Lini C — Seru-Seru RUN (website ini)
 
-Sumber: poster yang dikirim Rafi 3 Des 2026.
+Sumber: poster yang dikirim Rafi 3 Des 2026, kecuali tanggal: poster menulis 4 April, diganti Rafi
+menjadi 25 April pada 15 Des 2026.
 
-- **Event:** Seru-Seru RUN, "Run, Smile, Repeat". 5KM, **4 April 2027**, Halaman Ismuhu Yahya.
+- **Event:** Seru-Seru RUN, "Run, Smile, Repeat". 5KM, **25 April 2027**, Halaman Ismuhu Yahya.
 - **Harga tiket:** Single (1 orang) **Rp160.000** · Couple (2 orang) **Rp310.000** ·
   Family (4 orang) **Rp600.000**.
 - **Benefit:** jersey eksklusif, finisher medal, race bib, refreshment, doorprize menarik.
@@ -336,26 +337,36 @@ deploy ulang.
   serta bukti transfer (`security.md` §9).
 - Apps Script "Pendaftaran Seru-Seru RUN" (terikat ke Spreadsheet, buka lewat Ekstensi → Apps Script).
   Deployment "Website Seru-Seru RUN v1" (Aplikasi web, jalankan sebagai: Saya, akses: Siapa saja).
-  URL `/exec`-nya ada di `REGISTRATION_ENDPOINT` (`src/config/event.js`).
+  URL `/exec`-nya ada di `REGISTRATION_ENDPOINT` (`src/config/event.js`). **Versi 2** terpasang 16 Des
+  2026 00.46 WIB (NIK hanya peserta 1, ukuran S, lengan panjang, tanggal 25 April); URL tidak berubah.
 - Uji sungguhan 4 Des 2026 23.58 WIB: kiriman dari `npm run dev` masuk (kode `SSR-U2RU6M`, 20 kolom
   terisi, foto masuk folder). Baris uji lalu dihapus dan fotonya dipindah ke Sampah Drive.
+- Uji Versi 2, 16 Des 2026 ±00.47 WIB: satu Couple (kode `SSR-UJICLD`) dikirim langsung ke `/exec`.
+  Hasil: Total Tagihan 320000 (lengan panjang terhitung), peserta 2 tanpa NIK/tanggal lahir/usia,
+  kolom U "Lengan Jersey" terisi (judul U1 diketik manual hari itu). Dua baris uji dihapus, file
+  buktinya dipindah ke Sampah Drive.
 - **Akses (5 Des 2026):** Spreadsheet dan folder sama-sama akses umum **Dibatasi**. Pemilik = akun
   pribadi Rafi; Editor = Bang Heri dan akun panitia Fun Run. Email-nya sengaja tidak ditulis di sini.
-- **Data uji 5 Des 2026 masih ada:** 7 baris bernama "UJI CROSSCHECK …" (kode `SSR-36HVEC`,
-  `SSR-Q7L67K`, `SSR-EG5AD7`) dan 3 file bukti uji. Dibiarkan untuk dicek Rafi & Bang Heri; **hapus
-  sebelum pendaftaran dipromosikan.**
+- **Data uji 5 Des 2026:** 7 baris "UJI CROSSCHECK …" (kode `SSR-36HVEC`, `SSR-Q7L67K`,
+  `SSR-EG5AD7`) **sudah tidak ada** di tab `Peserta` per 16 Des 2026 (yang tersisa hanya pendaftaran
+  asli). 3 file bukti ujinya di folder Drive belum dicek.
 - **Keamanan:** yang sudah terpasang dan celah yang belum ditutup ada di `security.md` §10.
 
 **Bentuk form:** meniru Google Form RFN, diisi bagian demi bagian: Paket → Data peserta (satu bagian
 per orang) → Kontak & darurat → Pembayaran (rekening + unggah bukti) → Periksa & kirim. Family = 8
 bagian, Single = 5.
 
-**Data yang diminta** (sama dengan pertanyaan Google Form RFN 2026, sejak 3 Des 2026 malam):
-- per peserta: nama lengkap, NIK, tanggal lahir (DD-MM-YYYY), jenis kelamin, ukuran jersey;
+**Data yang diminta** (dasarnya pertanyaan Google Form RFN 2026, sejak 3 Des 2026 malam):
+- peserta 1 (pendaftar): nama lengkap, NIK, tanggal lahir (DD-MM-YYYY), jenis kelamin, ukuran
+  jersey (S/M/L/XL), lengan jersey (pendek/panjang);
+- peserta 2–4 (Couple/Family), sejak 15 Des 2026: nama lengkap, jenis kelamin, ukuran & lengan
+  jersey saja. **Tanpa NIK & tanggal lahir**; kolomnya kosong di Spreadsheet;
+- tagihan: harga paket + **Rp10.000 per jersey lengan panjang** (`LONG_SLEEVE_FEE`), dihitung ulang
+  server ke kolom Total Tagihan; pilihan lengan di kolom ke-21 "Lengan Jersey";
 - per pendaftaran: nomor WhatsApp, email, alamat domisili, nama + nomor WhatsApp + hubungan kontak
   darurat, nama club lari (opsional), pernyataan tanggung jawab, persetujuan data.
 
-Pertanyaan RFN yang **tidak** dipakai: golongan darah (Rafi: "ini enggak usah"), cabang outlet dan jersey lengan panjang (khusus Boedjang Group), usia
+Pertanyaan RFN yang **tidak** dipakai: golongan darah (Rafi: "ini enggak usah"), cabang outlet (khusus Boedjang Group), usia
 (dihitung server dari tanggal lahir pada hari lomba), kategori 5K/10K (diganti paket). Data ini kini
 memuat NIK: baca `security.md` §9.
 
@@ -363,6 +374,14 @@ memuat NIK: baca `security.md` §9.
 ditutup dan dimiliki akun Google lain, jadi isinya tidak bisa dibaca dari sini; daftar di atas
 diambil dari baris judul sheet respons varian Boedjang Group. Kalau Rafi menunjuk perbedaan lain,
 ikuti dia, atau minta screenshot halaman edit form-nya.
+
+**Grup WhatsApp peserta (16 Des 2026):** grup **"Peserta Seru-Seru RUN 2027"** dibuat Rafi; admin
+antara lain Bang Heri. Link-nya ada di `PARTICIPANT_GROUP_URL` dan tampil sebagai tombol "Gabung
+Grup Peserta" di halaman sukses (tidak di halaman utama). Logo usulan 640×640 ada di
+`~/Downloads/Logo Grup WhatsApp Seru-Seru RUN/`. Karena link-nya terbaca di kode website, setelan
+grup **Require admin approval harus On** dan **Add new members = Only admins** (per screenshot 16
+Des 00.37 keduanya masih belum; Rafi sudah diberi tahu). Pesan: hanya admin. Satu grup WhatsApp
+maksimal 1.024 anggota; yang bergabung hanya pendaftar (satu nomor per pendaftaran).
 
 **Belum ada atau belum diputuskan (jangan dikarang):**
 
@@ -380,7 +399,9 @@ ikuti dia, atau minta screenshot halaman edit form-nya.
 | Hal | Keputusan |
 |---|---|
 | Rekening transfer | **BSI 2024232215 a.n. Yahya Organizer**, sama dengan lini A & B |
-| Ukuran jersey | **M, L, XL** dewasa unisex, sama dengan jersey RFN 2026. Tidak ada S, XXL, atau ukuran anak |
+| Ukuran jersey | ~~M, L, XL~~ (diganti 15 Des 2026). **S, M, L, XL** dewasa unisex ("seperti Run For Nation, bisa dari S"). Tidak ada XXL atau ukuran anak |
+| Lengan panjang (15 Des 2026) | Pilihan per pelari, **+Rp10.000 per jersey**, ikut dijumlahkan ke total transfer |
+| NIK & tanggal lahir (15 Des 2026) | **Hanya peserta 1.** Peserta 2 Couple dan 2–4 Family tidak ditanya |
 | Alamat website | ~~Menimpa `runfornation.my.id`~~ (dicabut 9 Des 2026). **Sekarang `seruserurun.my.id`**; `runfornation.my.id` dikembalikan ke website RFN dari `dist-runfornation-2026.zip`. Detail di §7 |
 | Isi & bentuk form (malam) | **Mengikuti Google Form RFN**, termasuk NIK. Mencabut keputusan pagi yang sengaja tidak meminta NIK, alamat, tanggal lahir, dan golongan darah |
 | Golongan darah (malam, setelahnya) | **Tidak ditanyakan.** Rafi: "ini enggak usah, intinya samakan seperti [Google Form RFN]" |
