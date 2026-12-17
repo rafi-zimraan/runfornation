@@ -1,13 +1,15 @@
 import React from "react";
-import { BENEFITS, PACKAGES } from "../../config/event";
+import { BENEFITS, PACKAGES, PRICE_LABEL } from "../../config/event";
 import { formatRupiah } from "../../lib/registration";
 import { useReveal } from "../../lib/useReveal";
 
 const perPerson = (p) => p.price / p.people;
 const cheapest = Math.min(...PACKAGES.map(perPerson));
-const single = PACKAGES.find((p) => p.people === 1);
-/** Selisih dengan membeli tiket Single sebanyak jumlah pesertanya. */
-const saving = (p) => (single ? single.price * p.people - p.price : 0);
+/**
+ * Selisih harga normal dengan harga yang berlaku (Early Bird). Sejak 17 Des 2026; sebelumnya
+ * "Hemat" = selisih dengan membeli tiket Single sebanyak jumlah pesertanya.
+ */
+const saving = (p) => (p.normalPrice > p.price ? p.normalPrice - p.price : 0);
 
 /** Jersey, medali, dan bib dihitung per pelari; sisanya ditulis dalam satu baris. */
 const PERKS = BENEFITS.filter((b) => b.perRunner);
@@ -25,8 +27,8 @@ const Tickets = ({ onSelect }) => {
           <p className="eyebrow">Harga tiket</p>
           <h2 className="section__title">Pilih paket larimu</h2>
           <p className="section__lead">
-            Lari sendiri, berdua, atau sekeluarga. Data setiap pesertanya kamu isi di form
-            pendaftaran.
+            Lari sendiri, berdua, atau sekeluarga. Sekarang masih harga {PRICE_LABEL}, lebih murah
+            dari harga normal.
           </p>
         </header>
 
@@ -48,10 +50,16 @@ const Tickets = ({ onSelect }) => {
                 </div>
 
                 <div className="ticket__body">
+                  {hemat > 0 && <p className="ticket__phase">Harga {PRICE_LABEL}</p>}
                   <p className="ticket__price">{formatRupiah(p.price)}</p>
+                  {hemat > 0 && (
+                    <p className="ticket__normal">
+                      Normal <s>{formatRupiah(p.normalPrice)}</s>
+                      <span className="ticket__save">Hemat {formatRupiah(hemat)}</span>
+                    </p>
+                  )}
                   <p className="ticket__per">
                     {p.people > 1 ? `${formatRupiah(perPerson(p))} per orang` : "Untuk 1 pelari"}
-                    {hemat > 0 && <span className="ticket__save">Hemat {formatRupiah(hemat)}</span>}
                   </p>
                   <ul className="ticket__perks">
                     {PERKS.map((b) => (

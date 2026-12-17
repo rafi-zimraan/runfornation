@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { href: "#home", label: "Beranda" },
   { href: "#tiket", label: "Harga Tiket" },
   { href: "#benefit", label: "Benefit" },
+  { href: "#size", label: "Size Chart" },
   { href: "#kontak", label: "Kontak" },
 ];
 

@@ -49,13 +49,10 @@ const back = () => user.click(screen.getByRole("button", { name: "Kembali" }));
 const send = () => user.click(screen.getByRole("button", { name: "Kirim Pendaftaran" }));
 const formShown = () => screen.queryByRole("button", { name: "Berikutnya" });
 
-/** Tanpa `nik` = peserta ke-2 dan seterusnya, yang tidak dimintai NIK & tanggal lahir. */
-const fillPeserta = async ({ nama, nik, lahir = "17081995", gender = "Perempuan", ukuran = "L", lengan = "Pendek" }) => {
+/** Tanpa `lahir` = peserta ke-2 dan seterusnya, yang tidak dimintai tanggal lahir. */
+const fillPeserta = async ({ nama, lahir, gender = "Perempuan", ukuran = "L", lengan = "Pendek" }) => {
   await user.type(field("Nama lengkap"), nama);
-  if (nik) {
-    await user.type(field("NIK"), nik);
-    await user.type(field("Tanggal lahir"), lahir);
-  }
+  if (lahir) await user.type(field("Tanggal lahir"), lahir);
   await user.click(screen.getByRole("radio", { name: gender }));
   await user.click(screen.getByRole("radio", { name: ukuran }));
   await user.click(screen.getByRole("radio", { name: lengan }));
@@ -78,7 +75,7 @@ const uploadBukti = async (name = "bukti.png") => {
 /** Dari awal sampai bagian Pembayaran (paket Single). */
 const toPayment = async () => {
   await next();
-  await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
+  await fillPeserta({ nama: "Ani Uji", lahir: "17081995" });
   await next();
   await fillKontak();
   await next();
@@ -92,7 +89,7 @@ const agree = async () => {
 /** Paket Single sampai halaman periksa, lalu centang pernyataan. */
 const completeSingle = async (nama = "Ani Uji") => {
   await next();
-  await fillPeserta({ nama, nik: "6171010101900001" });
+  await fillPeserta({ nama, lahir: "17081995" });
   await next();
   await fillKontak();
   await next();
@@ -146,16 +143,28 @@ describe("Bagian demi bagian", () => {
     expect(screen.getByText("Bagian 2 dari 5")).toBeInTheDocument();
     await next();
     expect(field("Nama lengkap")).toHaveFocus();
-    expect(screen.getByText("Isi NIK dari KTP atau Kartu Keluarga.")).toBeInTheDocument();
+    expect(screen.getByText("Isi tanggal lahir, contoh 07-08-1995.")).toBeInTheDocument();
     expect(screen.getByText("Pilih ukuran jersey.")).toBeInTheDocument();
     expect(screen.getByText("Bagian 2 dari 5")).toBeInTheDocument();
   });
 
-  it("NIK hanya angka, tanggal lahir dirapikan, dan usia saat lomba langsung tampil", async () => {
+  it("pilihan ukuran mengikuti poster size chart: dewasa unisex & anak-anak, dengan lebar × panjang", async () => {
     render(<Page />);
     await next();
-    await user.type(field("NIK"), "6171 01ab0101900001999");
-    expect(field("NIK")).toHaveValue("6171010101900001");
+    expect(screen.getByText("Dewasa Unisex")).toBeInTheDocument();
+    expect(screen.getByText("Ukuran Anak-anak")).toBeInTheDocument();
+    const sizes = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "S KIDS", "M KIDS", "L KIDS", "XL KIDS"];
+    sizes.forEach((name) => expect(screen.getByRole("radio", { name })).toBeInTheDocument());
+    expect(screen.getByRole("radio", { name: "XL KIDS" })).toHaveAccessibleDescription("Lebar 44 cm, panjang 58 cm");
+    expect(screen.getByText(/Satuan: cm \| Toleransi ukuran ±2 cm/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Lihat poster size chart" })).toHaveAttribute("target", "_blank");
+  });
+
+  it("tidak ada pertanyaan NIK; tanggal lahir dirapikan dan usia saat lomba langsung tampil", async () => {
+    render(<Page />);
+    await next();
+    expect(screen.queryByRole("textbox", { name: "NIK" })).toBeNull();
+    expect(screen.queryByText(/NIK/)).toBeNull();
 
     await user.type(field("Tanggal lahir"), "7-8-1995");
     expect(field("Tanggal lahir")).toHaveValue("07-08-1995");
@@ -168,16 +177,16 @@ describe("Bagian demi bagian", () => {
     expect(screen.getByText("Tanggal lahir ini tidak ada. Periksa lagi.")).toBeInTheDocument();
   });
 
-  it("peserta ke-2 tidak dimintai NIK & tanggal lahir; nomor darurat sama dengan pendaftar ditolak", async () => {
+  it("peserta ke-2 tidak dimintai tanggal lahir; nomor darurat sama dengan pendaftar ditolak", async () => {
     render(<Page />);
     await user.click(screen.getByRole("radio", { name: /Couple/ }));
     await next();
-    await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
+    await fillPeserta({ nama: "Ani Uji", lahir: "17081995" });
     await next();
     expect(screen.getByRole("heading", { name: /Data peserta 2/ })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "NIK" })).toBeNull();
     expect(screen.queryByRole("textbox", { name: "Tanggal lahir" })).toBeNull();
-    expect(screen.getByText(/NIK dan tanggal lahir hanya diminta untuk peserta 1/)).toBeInTheDocument();
+    expect(screen.getByText(/Tanggal lahir hanya diminta untuk peserta 1/)).toBeInTheDocument();
     await next();
     expect(screen.getByText("Pilih lengan pendek atau lengan panjang.")).toBeInTheDocument();
     await fillPeserta({ nama: "Budi Uji" });
@@ -243,7 +252,7 @@ describe("Mengirim", () => {
     expect(screen.getByText("Bagian 1 dari 6")).toBeInTheDocument();
 
     await next();
-    await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001" });
+    await fillPeserta({ nama: "Ani Uji", lahir: "17081995" });
     await next();
     expect(screen.getByRole("heading", { name: /Data peserta 2/ })).toHaveFocus();
     await fillPeserta({ nama: "Budi Uji", gender: "Laki-laki", ukuran: "XL" });
@@ -270,8 +279,8 @@ describe("Mengirim", () => {
       setuju: true,
     });
     expect(body.peserta).toEqual([
-      { nama: "Ani Uji", nik: "6171010101900001", tanggalLahir: "1995-08-17", gender: "Perempuan", ukuran: "L", lengan: "Pendek" },
-      { nama: "Budi Uji", gender: "Laki-laki", ukuran: "XL", lengan: "Pendek" }, // tanpa NIK & tanggal lahir
+      { nama: "Ani Uji", tanggalLahir: "1995-08-17", gender: "Perempuan", ukuran: "L", lengan: "Pendek" }, // tanpa NIK
+      { nama: "Budi Uji", gender: "Laki-laki", ukuran: "XL", lengan: "Pendek" }, // tanpa tanggal lahir
     ]);
     expect(await screen.findByText(body.kode)).toBeInTheDocument();
     expect(within(screen.getByRole("status")).getByText("Rp310.000")).toBeInTheDocument();
@@ -283,15 +292,17 @@ describe("Mengirim", () => {
     render(<Page />);
     await user.click(screen.getByRole("radio", { name: /Couple/ }));
     await next();
-    await fillPeserta({ nama: "Ani Uji", nik: "6171010101900001", ukuran: "S", lengan: /Panjang/ });
+    await fillPeserta({ nama: "Ani Uji", lahir: "17081995", ukuran: "S", lengan: /Panjang/ });
     await next();
     await fillPeserta({ nama: "Budi Uji", lengan: /Panjang/ });
     await next();
     await fillKontak();
     await next();
 
-    // Bagian Pembayaran: total sudah termasuk 2 × Rp10.000, dengan rinciannya.
-    expect(screen.getByText("Rp330.000")).toBeInTheDocument();
+    // Bagian Pembayaran: total sudah termasuk 2 × Rp10.000, dengan rinciannya. Dicari di dalam
+    // form saja: harga normal Couple di kartu harga juga Rp330.000.
+    const form = within(document.querySelector("form"));
+    expect(form.getByText("Rp330.000")).toBeInTheDocument();
     expect(screen.getByText("Lengan panjang × 2")).toBeInTheDocument();
     expect(screen.getByText("+Rp20.000")).toBeInTheDocument();
     await uploadBukti();
@@ -300,7 +311,7 @@ describe("Mengirim", () => {
     // Ringkasan: jersey tiap peserta + total akhir.
     expect(screen.getByText("S · lengan panjang")).toBeInTheDocument();
     expect(screen.getByText(/Total Couple · 2 orang \+ 2 lengan panjang/)).toBeInTheDocument();
-    expect(screen.getAllByText("Rp330.000").length).toBeGreaterThan(0);
+    expect(within(document.querySelector("form")).getAllByText("Rp330.000").length).toBeGreaterThan(0);
     await agree();
     await send();
 

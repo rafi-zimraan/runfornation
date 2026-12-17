@@ -3,11 +3,13 @@ import {
   CONTACTS,
   EVENT,
   GENDERS,
-  JERSEY_SIZES,
   LONG_SLEEVE_FEE,
   PACKAGES,
   PARTICIPANT_STATEMENT,
   PAYMENT,
+  PRICE_LABEL,
+  SIZE_CHART,
+  SIZE_CHART_NOTE,
   SLEEVES,
   waUrl,
 } from "../../config/event";
@@ -22,7 +24,6 @@ import {
   getBill,
   getSteps,
   needsIdentity,
-  normalizeNik,
   parseBirthDate,
   prepareBukti,
   submitRegistration,
@@ -30,8 +31,9 @@ import {
 } from "../../lib/registration";
 import { eventDayName } from "../../lib/eventDate";
 import LogoImg from "../../assets/Runners/seru-seru-logo.webp";
+import SizeChartImg from "../../assets/Runners/seru-seru-size-chart.webp";
 import Track from "../decor/Track";
-import { CheckQuestion, ChoiceQuestion, FileQuestion, Required, TextQuestion } from "./Question";
+import { CheckQuestion, ChoiceQuestion, FileQuestion, Required, SizeQuestion, TextQuestion } from "./Question";
 import Success from "./Success";
 
 /**
@@ -43,8 +45,8 @@ import Success from "./Success";
 const intro = (stepId) => {
   if (stepId.startsWith("peserta."))
     return needsIdentity(Number(stepId.split(".")[1]))
-      ? "Isi sesuai KTP. Untuk anak, NIK dan tanggal lahir ada di Kartu Keluarga."
-      : "Cukup nama, jenis kelamin, dan pilihan jersey. NIK dan tanggal lahir hanya diminta untuk peserta 1.";
+      ? "Data pendaftar. Nama ditulis sesuai KTP atau Kartu Keluarga."
+      : "Cukup nama, jenis kelamin, dan pilihan jersey. Tanggal lahir hanya diminta untuk peserta 1.";
   if (stepId === "paket")
     return "Satu paket untuk 1, 2, atau 4 pelari. Data setiap pelari diisi di bagian berikutnya.";
   if (stepId === "kontak")
@@ -75,6 +77,9 @@ const PackageQuestion = ({ paket, onChange }) => (
       Paket tiket
       <Required />
     </p>
+    {PACKAGES.some((p) => p.normalPrice > p.price) && (
+      <p className="q__help">Masih harga {PRICE_LABEL}. Harga normal dicoret.</p>
+    )}
     <div className="pkgs" role="radiogroup" aria-labelledby="paket-title">
       {PACKAGES.map((p) => (
         <label key={p.id} className="pkg">
@@ -95,7 +100,14 @@ const PackageQuestion = ({ paket, onChange }) => (
               {p.people > 1 && ` · ${formatRupiah(p.price / p.people)}/orang`}
             </span>
           </span>
-          <span className="pkg__price">{formatRupiah(p.price)}</span>
+          <span className="pkg__prices">
+            {p.normalPrice > p.price && (
+              <s className="pkg__normal" aria-hidden="true">
+                {formatRupiah(p.normalPrice)}
+              </s>
+            )}
+            <span className="pkg__price">{formatRupiah(p.price)}</span>
+          </span>
         </label>
       ))}
     </div>
@@ -146,17 +158,6 @@ const PesertaQuestions = ({ index, data, errors, onChange }) => {
       {needsIdentity(index) && (
         <>
           <TextQuestion
-            id={id("nik")}
-            title="NIK"
-            help="16 angka di KTP atau Kartu Keluarga."
-            value={data.nik}
-            error={errors[id("nik")]}
-            inputMode="numeric"
-            autoComplete="off"
-            meta={data.nik && data.nik.length < 16 ? `${data.nik.length} dari 16 angka` : null}
-            onChange={(value) => onChange("nik")(normalizeNik(value))}
-          />
-          <TextQuestion
             id={id("tglLahir")}
             title="Tanggal lahir"
             help={
@@ -183,11 +184,18 @@ const PesertaQuestions = ({ index, data, errors, onChange }) => {
         error={errors[id("gender")]}
         onChange={onChange("gender")}
       />
-      <ChoiceQuestion
+      <SizeQuestion
         name={id("ukuran")}
         title="Ukuran jersey"
-        help="Ukuran dewasa, unisex."
-        options={JERSEY_SIZES}
+        help={
+          <>
+            Angka di bawah ukuran = lebar × panjang baju. {SIZE_CHART_NOTE}.{" "}
+            <a href={SizeChartImg} target="_blank" rel="noopener noreferrer">
+              Lihat poster size chart
+            </a>
+          </>
+        }
+        groups={SIZE_CHART}
         value={data.ukuran}
         error={errors[id("ukuran")]}
         onChange={onChange("ukuran")}
@@ -347,8 +355,6 @@ const Review = ({ form, bill, onEdit }) => (
           <dl className="review__list">
             {needsIdentity(i) && (
               <>
-                <dt>NIK</dt>
-                <dd>{p.nik}</dd>
                 <dt>Lahir</dt>
                 <dd>
                   {p.tglLahir}
@@ -624,10 +630,9 @@ const RegistrationForm = ({ paket, onPaketChange, endpoint }) => {
                   }}
                 />
                 <p className="gform__tip">
-                  <i className="bx bxs-id-card" aria-hidden="true"></i>
-                  Siapkan KTP atau Kartu Keluarga pendaftar. NIK dan tanggal lahir hanya
-                  ditanyakan untuk peserta 1; peserta berikutnya cukup nama, jenis kelamin, dan
-                  pilihan jersey.
+                  <i className="bx bxs-user-detail" aria-hidden="true"></i>
+                  Tanggal lahir hanya ditanyakan untuk peserta 1; peserta berikutnya cukup nama,
+                  jenis kelamin, dan pilihan jersey.
                 </p>
               </>
             )}

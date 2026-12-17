@@ -6,7 +6,7 @@ import App from "../../App";
 describe("Header", () => {
   it("setiap link navigasi mengarah ke section yang benar-benar ada di halaman", () => {
     const { container } = render(<App />);
-    ["Beranda", "Harga Tiket", "Benefit", "Kontak", "Daftar"].forEach((name) => {
+    ["Beranda", "Harga Tiket", "Benefit", "Size Chart", "Kontak", "Daftar"].forEach((name) => {
       const href = screen.getByRole("link", { name }).getAttribute("href");
       expect(container.querySelector(href), `${name} → ${href}`).not.toBeNull();
     });

@@ -47,11 +47,21 @@ export const EVENT = {
     "Hadir bersama pasangan, keluarga, dan orang-orang tersayang. Nikmati pengalaman berlari yang penuh keseruan, kebahagiaan, dan cerita tak terlupakan.",
 };
 
-/** `people` = jumlah peserta dalam satu paket; form menampilkan isian sebanyak itu. */
+/**
+ * `people` = jumlah peserta dalam satu paket; form menampilkan isian sebanyak itu.
+ * `price` = harga yang ditagih sekarang (server menghitung ulang dengan PAKET di registrasi.gs).
+ * `normalPrice` = harga normal; selama lebih mahal dari `price`, kartu harga & form menulis
+ * PRICE_LABEL lalu mencoret harga normal.
+ *
+ * 17 Des 2026, dari Rafi (ribu rupiah per orang, Early Bird / normal): Single 165/175,
+ * Couple 155/165, Family 150/160. Sebelumnya Single 160.000; Couple & Family tidak berubah.
+ * Saat Early Bird selesai: `price` = `normalPrice` di sini DAN di PAKET registrasi.gs.
+ */
+export const PRICE_LABEL = "Early Bird";
 export const PACKAGES = [
-  { id: "family", label: "Family", people: 4, price: 600000 },
-  { id: "couple", label: "Couple", people: 2, price: 310000 },
-  { id: "single", label: "Single", people: 1, price: 160000 },
+  { id: "family", label: "Family", people: 4, price: 600000, normalPrice: 640000 },
+  { id: "couple", label: "Couple", people: 2, price: 310000, normalPrice: 330000 },
+  { id: "single", label: "Single", people: 1, price: 165000, normalPrice: 175000 },
 ];
 
 /**
@@ -67,10 +77,41 @@ export const BENEFITS = [
 ];
 
 /**
- * Dewasa unisex. 3 Des 2026: M, L, XL seperti RFN 2026. 15 Des 2026: S ditambahkan
- * (Rafi: "seperti Run For Nation, bisa dari S"), sama dengan jersey RFN Virtual Run.
+ * Size chart jersey, disalin persis dari poster "Size Chart Jersey Seru-Seru RUN" (17 Des 2026):
+ * nama kelompok, nama ukuran, lebar & panjang baju dalam cm. Posternya tampil di section #size
+ * (src/assets/Runners/seru-seru-size-chart.webp); form menampilkan angka yang sama di tombol ukuran.
+ * Riwayat: 3 Des 2026 M, L, XL · 15 Des 2026 S, M, L, XL · 17 Des 2026 sesuai poster ini.
  */
-export const JERSEY_SIZES = ["S", "M", "L", "XL"];
+export const SIZE_CHART = [
+  {
+    group: "Dewasa Unisex",
+    sizes: [
+      { size: "XXS", lebar: 44, panjang: 60 },
+      { size: "XS", lebar: 46, panjang: 62 },
+      { size: "S", lebar: 48, panjang: 64 },
+      { size: "M", lebar: 50, panjang: 66 },
+      { size: "L", lebar: 52, panjang: 68 },
+      { size: "XL", lebar: 54, panjang: 70 },
+      { size: "2XL", lebar: 58, panjang: 75 },
+      { size: "3XL", lebar: 60, panjang: 78 },
+    ],
+  },
+  {
+    group: "Ukuran Anak-anak",
+    sizes: [
+      { size: "S KIDS", lebar: 33, panjang: 42 },
+      { size: "M KIDS", lebar: 37, panjang: 47 },
+      { size: "L KIDS", lebar: 41, panjang: 53 },
+      { size: "XL KIDS", lebar: 44, panjang: 58 },
+    ],
+  },
+];
+
+/** Catatan di bawah tabel poster. */
+export const SIZE_CHART_NOTE = "Satuan: cm | Toleransi ukuran ±2 cm";
+
+/** Semua nama ukuran, urut seperti poster. Server memeriksa daftar yang sama (UKURAN di registrasi.gs). */
+export const JERSEY_SIZES = SIZE_CHART.flatMap((g) => g.sizes.map((s) => s.size));
 
 /**
  * Jenis lengan jersey, dipilih per pelari. Lengan panjang menambah LONG_SLEEVE_FEE per

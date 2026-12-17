@@ -2,7 +2,7 @@
 // di server terbukti cocok dengan yang dikirim website.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EVENT, GENDERS, JERSEY_SIZES, LONG_SLEEVE_FEE, PACKAGES, SLEEVES } from "../config/event";
+import { EVENT, GENDERS, JERSEY_SIZES, LONG_SLEEVE_FEE, PACKAGES, SIZE_CHART, SLEEVES } from "../config/event";
 import {
   ageOnEventDay,
   BUKTI_MAX_BYTES,
@@ -14,7 +14,6 @@ import {
   getBill,
   getSteps,
   needsIdentity,
-  normalizeNik,
   normalizePhone,
   parseBirthDate,
   prepareBukti,
@@ -129,7 +128,6 @@ const valid = (extra, paket = "couple") => {
   ["Ani Uji", "Budi Uji", "Dedi Uji", "Evi Uji"].forEach((nama, i) => {
     form.peserta[i] = {
       nama,
-      nik: `617101010190000${i + 1}`,
       tglLahir: "17-08-1995",
       gender: "Laki-laki",
       ukuran: "M",
@@ -143,15 +141,15 @@ const valid = (extra, paket = "couple") => {
 /** Satu peserta dari payload, untuk dirusak di test penolakan. */
 const pesertaValid = () => valid().peserta[0];
 
-/** Peserta ke-2 dari payload: tanpa NIK & tanggal lahir (needsIdentity). */
+/** Peserta ke-2 dari payload: tanpa tanggal lahir (needsIdentity). */
 const pesertaKedua = () => valid().peserta[1];
 
 describe("apps-script/registrasi.gs", () => {
   it("harga, ukuran, pilihan, dan tanggal lomba sama dengan config website", () => {
-    const web = Object.fromEntries(PACKAGES.map(({ id, ...p }) => [id, p]));
+    // normalPrice hanya untuk tampilan (dicoret); server menagih `price`.
+    const web = Object.fromEntries(PACKAGES.map(({ id, normalPrice, ...p }) => [id, p]));
     expect(gs.PAKET).toEqual(web);
     expect(gs.UKURAN).toEqual(JERSEY_SIZES);
-    expect(JERSEY_SIZES[0]).toBe("S"); // permintaan Rafi 15 Des 2026: ukuran mulai dari S
     expect(gs.LENGAN).toEqual(SLEEVES);
     expect(gs.BIAYA_LENGAN_PANJANG).toBe(LONG_SLEEVE_FEE);
     expect(gs.JENIS_KELAMIN).toEqual(GENDERS);
@@ -171,8 +169,8 @@ describe("apps-script/registrasi.gs", () => {
     const ambil = (r, ...nama) => nama.map((n) => r[kolom(n)]);
 
     expect(rows.slice(1).map((r) => ambil(r, "Total Tagihan", "Nama Lengkap", "NIK"))).toEqual([
-      [310000, "'Ani Uji", "'6171010101900001"],
-      ["", "'Budi Uji", ""], // peserta ke-2: tanpa NIK
+      [310000, "'Ani Uji", ""], // NIK tidak diminta lagi sejak 17 Des 2026
+      ["", "'Budi Uji", ""],
     ]);
     // Tanggal lahir & usia juga hanya di baris pertama.
     expect(ambil(rows[2], "Tanggal Lahir", "Usia Saat Lomba", "Jenis Kelamin", "Ukuran Jersey")).toEqual([
@@ -220,6 +218,36 @@ describe("apps-script/registrasi.gs", () => {
     expect(rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Lengan Jersey")])).toEqual(["Pendek", "Pendek"]);
   });
 
+  it("ukuran jersey persis seperti poster Size Chart Jersey (17 Des 2026)", () => {
+    expect(JERSEY_SIZES).toEqual([
+      "XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "S KIDS", "M KIDS", "L KIDS", "XL KIDS",
+    ]);
+    const cm = Object.fromEntries(SIZE_CHART.flatMap((g) => g.sizes.map((s) => [s.size, [s.lebar, s.panjang]])));
+    expect(cm).toEqual({
+      XXS: [44, 60], XS: [46, 62], S: [48, 64], M: [50, 66], L: [52, 68], XL: [54, 70],
+      "2XL": [58, 75], "3XL": [60, 78],
+      "S KIDS": [33, 42], "M KIDS": [37, 47], "L KIDS": [41, 53], "XL KIDS": [44, 58],
+    });
+    expect(SIZE_CHART.map((g) => g.group)).toEqual(["Dewasa Unisex", "Ukuran Anak-anak"]);
+  });
+
+  it("harga Early Bird & normal per orang sesuai pesan Rafi 17 Des 2026", () => {
+    const perOrang = Object.fromEntries(
+      PACKAGES.map((p) => [p.id, [p.price / p.people, p.normalPrice / p.people]])
+    );
+    expect(perOrang).toEqual({ single: [165000, 175000], couple: [155000, 165000], family: [150000, 160000] });
+    expect(post(valid({}, "single")).ok).toBe(true);
+    expect(rows[1][gs.KOLOM.indexOf("Total Tagihan")]).toBe(165000);
+  });
+
+  it("ukuran dewasa terkecil & terbesar dan ukuran anak diterima", () => {
+    const kedua = (ukuran) => ({ ...pesertaKedua(), ukuran });
+    expect(post(valid({ peserta: [{ ...pesertaValid(), ukuran: "XXS" }, kedua("S KIDS")] })).ok).toBe(true);
+    expect(post(valid({ peserta: [{ ...pesertaValid(), ukuran: "3XL" }, kedua("XL KIDS")] })).ok).toBe(true);
+    const ukuran = rows.slice(1).map((r) => r[gs.KOLOM.indexOf("Ukuran Jersey")]);
+    expect(ukuran).toEqual(["XXS", "S KIDS", "3XL", "XL KIDS"]);
+  });
+
   it("ukuran S diterima", () => {
     expect(post(valid({ peserta: [{ ...pesertaValid(), ukuran: "S" }, pesertaKedua()] })).ok).toBe(true);
     expect(rows[1][gs.KOLOM.indexOf("Ukuran Jersey")]).toBe("S");
@@ -244,12 +272,22 @@ describe("apps-script/registrasi.gs", () => {
     expect(usia()).toEqual([26, ""]);
   });
 
-  it("peserta ke-2 ke atas diterima tanpa NIK & tanggal lahir", () => {
+  it("website tidak mengirim NIK; peserta ke-2 ke atas juga tanpa tanggal lahir", () => {
     const data = valid({}, "family");
-    expect(data.peserta.map((p) => "nik" in p)).toEqual([true, false, false, false]);
+    expect(data.peserta.map((p) => "nik" in p)).toEqual([false, false, false, false]);
+    expect(data.peserta.map((p) => "tanggalLahir" in p)).toEqual([true, false, false, false]);
     expect(post(data).ok).toBe(true);
     const nik = gs.KOLOM.indexOf("NIK");
-    expect(rows.slice(1).map((r) => r[nik])).toEqual(["'6171010101900001", "", "", ""]);
+    expect(nik).toBe(7); // kolom tetap ada supaya kolom sesudahnya tidak bergeser
+    expect(rows.slice(1).map((r) => r[nik])).toEqual(["", "", "", ""]);
+  });
+
+  it("kiriman website lama (cache browser) yang masih membawa NIK diterima, NIK-nya tidak disimpan", () => {
+    const lama = valid();
+    lama.peserta[0] = { ...lama.peserta[0], nik: "6171010101900001" };
+    expect(post(lama).ok).toBe(true);
+    expect(rows[1][gs.KOLOM.indexOf("NIK")]).toBe("");
+    expect(rows.flat()).not.toContain("'6171010101900001");
   });
 
   it("kiriman ulang dengan kode sama tidak dicatat dua kali", () => {
@@ -289,8 +327,7 @@ describe("apps-script/registrasi.gs", () => {
       { daruratHp: "081234567890" }, // sama dengan nomor WhatsApp pendaftar
       { pernyataan: false }, { setuju: false },
       { peserta: [p, null] },
-      pertama({ nama: "B" }), pertama({ nik: "617101010190000" }), pertama({ nik: "61710101019000ab" }),
-      pertama({ nik: 6171010101900009 }), pertama({ nik: undefined }),
+      pertama({ nama: "B" }),
       pertama({ tanggalLahir: "1995-02-30" }), pertama({ tanggalLahir: "17-08-1995" }),
       pertama({ tanggalLahir: "2999-01-01" }), pertama({ tanggalLahir: "1900-01-01" }),
       pertama({ tanggalLahir: undefined }),
@@ -320,11 +357,6 @@ describe("validasi form", () => {
       expect(normalizePhone(n)).toBe("081234567890")
     );
     expect(normalizePhone("+60 12-345 6789")).toBe("+60123456789");
-  });
-
-  it("NIK hanya menyimpan 16 angka", () => {
-    expect(normalizeNik("6171 0101.0190-0001")).toBe("6171010101900001");
-    expect(normalizeNik("61710101019000019999")).toBe("6171010101900001");
   });
 
   it("tanggal lahir dirapikan menjadi DD-MM-YYYY sambil diketik", () => {
@@ -372,10 +404,10 @@ describe("validasi form", () => {
     expect(valid().bukti).toEqual({ tipe: "image/png", data: BUKTI_UJI.data });
   });
 
-  it("NIK & tanggal lahir hanya diminta dari peserta pertama", () => {
+  it("NIK tidak diminta; tanggal lahir hanya dari peserta pertama", () => {
     expect([0, 1, 2, 3].map(needsIdentity)).toEqual([true, false, false, false]);
     const errors = validateRegistration(emptyForm(), "family");
-    expect(Object.keys(errors).filter((k) => k.endsWith(".nik"))).toEqual(["peserta.0.nik"]);
+    expect(Object.keys(errors).filter((k) => k.endsWith(".nik"))).toEqual([]);
     expect(Object.keys(errors).filter((k) => k.endsWith(".tglLahir"))).toEqual(["peserta.0.tglLahir"]);
     // Peserta ke-2 yang hanya diisi nama, jenis kelamin, dan ukuran sudah valid.
     expect(Object.keys(errors).filter((k) => k.startsWith("peserta.1."))).toEqual([

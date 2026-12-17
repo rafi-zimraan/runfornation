@@ -1,9 +1,10 @@
 /**
  * Seru-Seru RUN: menerima pendaftaran dari website dan menulisnya ke Spreadsheet.
- * Isiannya mengikuti Google Form Run For Nation 2026 (NIK, tanggal lahir, alamat,
- * kontak darurat, club lari), satu baris per peserta. NIK & tanggal lahir hanya diminta
- * dari peserta pertama (pendaftar); kolomnya kosong untuk peserta ke-2 sampai ke-4 pada
- * paket Couple/Family (permintaan Rafi 15 Des 2026). Setiap pelari memilih lengan
+ * Isiannya mengikuti Google Form Run For Nation 2026 (tanggal lahir, alamat, kontak
+ * darurat, club lari), satu baris per peserta. Tanggal lahir hanya diminta dari peserta
+ * pertama (pendaftar), permintaan Rafi 15 Des 2026. NIK tidak diminta lagi sejak 17 Des
+ * 2026: kolom "NIK" tetap ada supaya kolom lain tidak bergeser, tapi selalu dikosongkan,
+ * juga kalau website versi lama (cache browser) masih mengirimnya. Setiap pelari memilih lengan
  * pendek atau panjang; lengan panjang menambah BIAYA_LENGAN_PANJANG ke Total Tagihan,
  * dan pilihannya ditulis di kolom terakhir "Lengan Jersey". Foto bukti transfer disimpan
  * di folder Google Drive "Bukti Transfer - Seru-Seru RUN"; link-nya ada di kolom
@@ -39,10 +40,11 @@
  * Folder bukti transfer boleh dipindah atau diganti nama (script mengingat ID-nya),
  * asal tidak dihapus. Kalau terhapus, script membuat folder baru.
  *
- * KEAMANAN: Spreadsheet ini berisi NIK dan data pribadi lain. JANGAN "Publikasikan ke
- * web" dan JANGAN dibagikan ke "siapa saja yang memiliki link". Begitu juga folder
- * bukti transfer (berisi nama & rekening pengirim). Yang publik hanya pintu masuk
- * datanya (doPost); script ini tidak pernah mengirim isi sheet atau folder keluar.
+ * KEAMANAN: Spreadsheet ini berisi data pribadi (dan NIK dari pendaftaran sebelum 17 Des
+ * 2026). JANGAN "Publikasikan ke web" dan JANGAN dibagikan ke "siapa saja yang memiliki
+ * link". Begitu juga folder bukti transfer (berisi nama & rekening pengirim). Yang
+ * publik hanya pintu masuk datanya (doPost); script ini tidak pernah mengirim isi sheet
+ * atau folder keluar.
  */
 
 const NAMA_TAB = "Peserta";
@@ -50,11 +52,12 @@ const NAMA_TAB = "Peserta";
 // Harus sama dengan src/config/event.js (PACKAGES, JERSEY_SIZES, SLEEVES,
 // LONG_SLEEVE_FEE, GENDERS, EVENT.isoDate). registrasi.test.js gagal kalau berbeda.
 const PAKET = {
-  single: { label: "Single", people: 1, price: 160000 },
+  single: { label: "Single", people: 1, price: 165000 }, // Early Bird sejak 17 Des 2026
   couple: { label: "Couple", people: 2, price: 310000 },
   family: { label: "Family", people: 4, price: 600000 },
 };
-const UKURAN = ["S", "M", "L", "XL"];
+// Sesuai poster Size Chart Jersey (17 Des 2026): dewasa unisex, lalu ukuran anak-anak.
+const UKURAN = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "S KIDS", "M KIDS", "L KIDS", "XL KIDS"];
 const LENGAN = ["Pendek", "Panjang"];
 const BIAYA_LENGAN_PANJANG = 10000;
 const JENIS_KELAMIN = ["Laki-laki", "Perempuan"];
@@ -68,9 +71,9 @@ const BUKTI_TIPE = {
 const BUKTI_MAKS_BYTE = 5 * 1024 * 1024;
 const NAMA_FOLDER = "Bukti Transfer - Seru-Seru RUN";
 
-// Satu baris = satu peserta. Tagihan, status, bukti transfer, NIK, tanggal lahir, dan
-// usia hanya di baris pertama tiap kode, jadi kolom "Total Tagihan" bisa langsung
-// dijumlahkan dan NIK yang tersimpan hanya satu per pendaftaran.
+// Satu baris = satu peserta. Tagihan, status, bukti transfer, tanggal lahir, dan usia hanya
+// di baris pertama tiap kode, jadi kolom "Total Tagihan" bisa langsung dijumlahkan.
+// Kolom "NIK" sengaja dibiarkan (kosong sejak 17 Des 2026): menghapusnya menggeser kolom lain.
 const KOLOM = [
   "Waktu Daftar", "Kode", "Paket", "Total Tagihan", "Status Bayar",
   "Peserta Ke", "Nama Lengkap", "NIK", "Tanggal Lahir", "Usia Saat Lomba",
@@ -186,12 +189,9 @@ function periksa(d) {
   for (let i = 0; i < d.peserta.length; i++) {
     const p = d.peserta[i];
     if (!p || !teks(p.nama, 3, 100)) return "Nama peserta belum benar.";
-    // NIK & tanggal lahir hanya dari peserta pertama; peserta berikutnya cukup nama,
-    // jenis kelamin, dan ukuran jersey (sama dengan needsIdentity() di website).
-    if (i === 0) {
-      if (typeof p.nik !== "string" || !/^\d{16}$/.test(p.nik)) return "NIK harus 16 angka.";
-      if (!lahir(p.tanggalLahir)) return "Tanggal lahir peserta belum benar.";
-    }
+    // Tanggal lahir hanya dari peserta pertama; peserta berikutnya cukup nama, jenis
+    // kelamin, dan jersey (sama dengan needsIdentity() di website). NIK tidak diperiksa.
+    if (i === 0 && !lahir(p.tanggalLahir)) return "Tanggal lahir peserta belum benar.";
     if (JENIS_KELAMIN.indexOf(p.gender) < 0) return "Jenis kelamin belum dipilih.";
     if (UKURAN.indexOf(p.ukuran) < 0) return "Ukuran jersey tidak tersedia.";
     // Kiriman dari website versi lama tidak punya `lengan`: dianggap lengan pendek.
@@ -244,11 +244,12 @@ function buatBaris(d, waktu, linkBukti) {
   const paket = PAKET[d.paket];
   const dua = (n) => (n < 10 ? "0" : "") + n;
   return d.peserta.map((p, i) => {
-    // Hanya peserta pertama punya NIK & tanggal lahir; kolom peserta lain sengaja kosong.
+    // Hanya peserta pertama punya tanggal lahir. NIK selalu kosong (tidak diminta sejak
+    // 17 Des 2026), walau website versi lama masih mengirimnya.
     const t = i === 0 ? lahir(p.tanggalLahir) : null;
     return [
       waktu, d.kode, paket.label, i === 0 ? tagihan(d) : "", i === 0 ? "Belum dicek" : "",
-      i + 1, aman(p.nama), t ? aman(p.nik) : "", t ? aman(dua(t[2]) + "-" + dua(t[1]) + "-" + t[0]) : "", t ? usiaSaatLomba(t) : "",
+      i + 1, aman(p.nama), "", t ? aman(dua(t[2]) + "-" + dua(t[1]) + "-" + t[0]) : "", t ? usiaSaatLomba(t) : "",
       p.gender, p.ukuran,
       aman(d.whatsapp), aman(d.email), aman(d.alamat),
       aman(d.daruratNama), aman(d.daruratHp), aman(d.daruratHubungan), aman(d.club),

@@ -18,20 +18,20 @@ export const getBill = (peserta, paketId) => {
 };
 
 /**
- * Hanya peserta pertama (pendaftar) yang dimintai NIK & tanggal lahir. Peserta ke-2
- * sampai ke-4 pada paket Couple/Family cukup nama, jenis kelamin, dan ukuran jersey
- * (permintaan Rafi 15 Des 2026). Aturan yang sama dipakai periksa() di registrasi.gs.
+ * Hanya peserta pertama (pendaftar) yang dimintai tanggal lahir. Peserta ke-2 sampai ke-4
+ * pada paket Couple/Family cukup nama, jenis kelamin, dan jersey (permintaan Rafi 15 Des 2026).
+ * NIK tidak ditanyakan sama sekali sejak 17 Des 2026 (Rafi: "kolom NIK hapus semua").
+ * Aturan yang sama dipakai periksa() di registrasi.gs.
  */
 export const needsIdentity = (index) => index === 0;
 
 /**
- * Isian per peserta, mengikuti Google Form RFN. `tglLahir` berbentuk "DD-MM-YYYY".
- * `nik` & `tglLahir` tetap ada di sini untuk peserta mana pun, tapi hanya ditanyakan,
- * diperiksa, dan dikirim untuk peserta pertama (lihat needsIdentity).
+ * Isian per peserta, mengikuti Google Form RFN tanpa NIK. `tglLahir` berbentuk "DD-MM-YYYY",
+ * ada di sini untuk peserta mana pun, tapi hanya ditanyakan, diperiksa, dan dikirim untuk
+ * peserta pertama (lihat needsIdentity).
  */
 export const emptyParticipant = () => ({
   nama: "",
-  nik: "",
   tglLahir: "",
   gender: "",
   ukuran: "",
@@ -93,8 +93,6 @@ export const errorsForStep = (errors, stepId) =>
 export const normalizePhone = (value) =>
   value.replace(/[^\d+]/g, "").replace(/^\+?62/, "0");
 
-/** NIK hanya angka; spasi atau titik dari hasil salin KTP dibuang. */
-export const normalizeNik = (value) => value.replace(/\D/g, "").slice(0, 16);
 
 /**
  * Merapikan ketikan tanggal lahir menjadi DD-MM-YYYY: "17081995" → "17-08-1995",
@@ -161,9 +159,6 @@ export const validateRegistration = (form, paketId, now = new Date()) => {
     if (p.nama.trim().length < 3) errors[key("nama")] = "Isi nama lengkap (minimal 3 huruf).";
 
     if (needsIdentity(i)) {
-      if (!p.nik) errors[key("nik")] = "Isi NIK dari KTP atau Kartu Keluarga.";
-      else if (p.nik.length !== 16) errors[key("nik")] = `NIK harus 16 angka, sekarang ${p.nik.length}.`;
-
       if (!p.tglLahir) errors[key("tglLahir")] = "Isi tanggal lahir, contoh 07-08-1995.";
       else if (!/^\d{2}-\d{2}-\d{4}$/.test(p.tglLahir))
         errors[key("tglLahir")] = "Tulis lengkap tanggal-bulan-tahun, contoh 07-08-1995.";
@@ -272,10 +267,8 @@ export const buildPayload = (form, paketId) => ({
   paket: paketId,
   peserta: form.peserta.slice(0, getPackage(paketId).people).map((p, i) => ({
     nama: p.nama.trim(),
-    // Peserta ke-2 ke atas sengaja tanpa NIK & tanggal lahir (needsIdentity).
-    ...(needsIdentity(i)
-      ? { nik: p.nik, tanggalLahir: p.tglLahir.split("-").reverse().join("-") }
-      : null),
+    // Tanpa NIK. Peserta ke-2 ke atas juga tanpa tanggal lahir (needsIdentity).
+    ...(needsIdentity(i) ? { tanggalLahir: p.tglLahir.split("-").reverse().join("-") } : null),
     gender: p.gender,
     ukuran: p.ukuran,
     lengan: p.lengan,

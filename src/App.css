@@ -537,6 +537,24 @@ fieldset { border: 0; min-width: 0; }
   white-space: nowrap;
   transform: rotate(-2deg);
 }
+/* Harga Early Bird: label di atas harga, harga normal dicoret di bawahnya */
+.ticket__phase {
+  justify-self: start;
+  padding: 4px 10px 3px;
+  border: 2px solid var(--plum);
+  border-radius: 8px;
+  background: var(--plum);
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ticket--best .ticket__phase { border-color: var(--yellow); background: var(--yellow); color: var(--plum); }
+.ticket__normal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 700; color: var(--muted); }
+.ticket__normal s { text-decoration-thickness: 2px; text-decoration-color: var(--magenta); }
+.ticket--best .ticket__normal { color: var(--pink-200); }
+.ticket--best .ticket__normal s { text-decoration-color: var(--yellow); }
 .ticket__perks { display: grid; gap: 10px; margin-top: 14px; }
 .ticket__perks li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; line-height: 1.3; }
 .ticket__perks i {
@@ -673,6 +691,64 @@ fieldset { border: 0; min-width: 0; }
   transition: transform 150ms ease;
 }
 .benefit--cta a:hover .benefit__go { transform: translateX(4px); }
+
+/* ===== SIZE CHART ===== */
+.sizechart__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  align-items: center;
+  gap: clamp(36px, 6vw, 80px);
+}
+.sizechart__head { display: grid; justify-items: start; gap: 18px; }
+.sizechart__groups { display: grid; gap: 12px; width: 100%; max-width: 460px; margin-top: 6px; }
+.sizechart__groups li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 14px 18px;
+  border: 3px solid var(--plum);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 4px 4px 0 var(--plum);
+  font-weight: 700;
+}
+.sizechart__groups strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 80%;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--magenta);
+}
+.sizechart__note { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--muted); }
+.sizechart__note i { flex: none; font-size: 20px; color: var(--magenta); }
+.sizechart__head .btn { margin-top: 6px; }
+.sizechart__poster { justify-self: center; width: 100%; }
+.sizechart__poster a {
+  display: block;
+  overflow: hidden;
+  border: 3px solid var(--plum);
+  border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--magenta);
+  transform: rotate(1.5deg);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.sizechart__poster a:hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: 10px 10px 0 var(--magenta); }
+.sizechart__poster figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.sizechart__poster figcaption i { font-size: 18px; }
 
 /* ===== PENDAFTARAN ===== */
 /* clip, bukan hidden: hidden menjadikan section wadah scroll (mengganggu scrollIntoView).
@@ -865,6 +941,23 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 .chip:has(input:focus-visible) { outline: 3px solid var(--magenta); outline-offset: 2px; }
 .q--invalid .chip { border-color: #f1b3be; }
 
+/* Ukuran jersey: dua kelompok seperti tabel poster size chart, 4 kolom, lebar × panjang di bawah nama */
+.sizes { display: grid; gap: 14px; margin-top: 12px; }
+.sizes__label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 80%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--magenta-700);
+}
+.chips--sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; margin-top: 6px; }
+.chip--size { min-width: 0; min-height: 58px; padding: 6px 4px; line-height: 1.25; }
+.chip--size .chip__extra { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.chip--size:has(input:checked) .chip__extra { color: var(--plum); }
+
 .pkgs { display: grid; gap: 10px; margin-top: 10px; }
 .pkg {
   position: relative;
@@ -897,6 +990,8 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
 .pkg__name { font-size: 19px; font-weight: 800; line-height: 1.2; }
 .pkg__meta { font-size: 14px; font-weight: 600; color: var(--muted); }
 .pkg__price { font-size: 27px; line-height: 1; color: var(--magenta); }
+.pkg__prices { display: grid; justify-items: end; gap: 4px; }
+.pkg__normal { font-size: 14px; font-weight: 700; line-height: 1; color: var(--muted); text-decoration-thickness: 2px; text-decoration-color: var(--magenta); }
 
 .check { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; font-size: 15px; cursor: pointer; }
 .check input { flex: none; width: 24px; height: 24px; margin-top: 1px; accent-color: var(--magenta); cursor: pointer; }
@@ -1199,6 +1294,8 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
   .hero__visual { width: min(100%, 460px); margin-top: 8px; }
   .tickets__grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; gap: 32px; }
   .benefits__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sizechart__grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; }
+  .sizechart__head { justify-items: center; text-align: center; }
 }
 
 @media (max-width: 860px) {
@@ -1251,6 +1348,10 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
   /* Kalimat pembuka disembunyikan supaya kotak ini setinggi kotak di sebelahnya */
   .benefit__cta-text > span { display: none; }
   .benefit--cta strong { font-size: 22px; }
+  .sizechart__groups li { padding: 12px 16px; }
+  .sizechart__groups strong { font-size: 19px; }
+  .sizechart__poster a { box-shadow: 6px 6px 0 var(--magenta); }
+  .chips--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .register__track { left: -1000px; bottom: auto; top: 120px; }
   .register__track--right { display: none; }
   .card { border-radius: 22px; box-shadow: 6px 6px 0 var(--magenta); }
@@ -1272,6 +1373,9 @@ textarea.q__input { height: auto; min-height: 100px; max-height: 260px; padding-
   .q:focus-within { box-shadow: 3px 3px 0 var(--plum); }
   .pkg { gap: 12px; padding: 14px; }
   .pkg__price { font-size: 23px; }
+  /* Harga di baris sendiri di bawah nama paket: "Rp150.000/orang" tidak bisa dipatah dan menabrak kolom harga */
+  .pkg__prices { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .pkg__normal { order: 1; }
   .review__card { padding: 12px 14px 16px; }
   /* Tombol utama selebar kolom (label panjang tidak terlipat), Kembali jadi tombol teks di bawahnya */
   .gform__nav { flex-direction: column-reverse; align-items: stretch; gap: 6px; }

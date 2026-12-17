@@ -93,6 +93,66 @@ export const ChoiceQuestion = ({ name, title, help, error, options, value, onCha
   </div>
 );
 
+const slug = (text) => text.toLowerCase().replace(/\s+/g, "-");
+
+/**
+ * Pilihan ukuran jersey, disusun seperti tabel di poster size chart: satu kelompok per tabel
+ * ("Dewasa Unisex", "Ukuran Anak-anak"), tiap tombol berisi nama ukuran lalu lebar × panjang.
+ * Nama yang dibacakan untuk tiap pilihan hanya nama ukurannya; lebar & panjangnya jadi keterangan
+ * (aria-describedby), supaya pilihan tetap bisa dicari dengan namanya ("XL", "S KIDS").
+ */
+export const SizeQuestion = ({ name, title, help, error, groups, value, onChange }) => (
+  <div className={cardClass(error)}>
+    <p className="q__title" id={`${name}-title`}>
+      {title}
+      <Required />
+    </p>
+    <Help id={name}>{help}</Help>
+    <div
+      className="sizes"
+      role="radiogroup"
+      aria-labelledby={`${name}-title`}
+      aria-describedby={describedBy(name, help, error)}
+      aria-required="true"
+      aria-invalid={!!error}
+    >
+      {groups.map((g) => (
+        <div key={g.group} className="sizes__group">
+          <p className="sizes__label">{g.group}</p>
+          {/* Nama panjang ("XL KIDS") dapat 2 kolom di HP, bukan 4 */}
+          <div className={g.sizes.some((s) => s.size.length > 4) ? "chips chips--sizes chips--wide" : "chips chips--sizes"}>
+            {g.sizes.map((s) => {
+              const cm = `${name}-${slug(s.size)}-cm`;
+              return (
+                <label key={s.size} className="chip chip--size">
+                  <input
+                    type="radio"
+                    name={name}
+                    value={s.size}
+                    checked={value === s.size}
+                    aria-describedby={cm}
+                    onChange={() => onChange(s.size)}
+                  />
+                  <span>
+                    {s.size}
+                    <small className="chip__extra" aria-hidden="true">
+                      {s.lebar} × {s.panjang}
+                    </small>
+                  </span>
+                  <span id={cm} hidden>
+                    Lebar {s.lebar} cm, panjang {s.panjang} cm
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+    <ErrorText id={name}>{error}</ErrorText>
+  </div>
+);
+
 /** Kotak centang wajib, seperti pertanyaan "Pernyataan" di form RFN. */
 export const CheckQuestion = ({ id, title, error, checked, onChange, children }) => (
   <div className={cardClass(error)}>
