@@ -10,6 +10,43 @@ Entri terbaru di atas.
 
 ---
 
+### 2026-12-17 — Size chart dari poster & harga Early Bird
+
+**Permintaan (Rafi, lewat chat).**
+- "Tampilkan dan perbaiki dari SIZE-nya menggunakan poster ini", lalu "samakan juga untuk text-nya
+  agar sama seperti posternya". Poster: "Size Chart Jersey Seru-Seru RUN" (gambar WhatsApp 17 Des).
+- "Single 165 EarlyBird normal: 175 · Couple 155 EarlyBird normal: 165 · Family 150 EarlyBird
+  normal: 160 … ini masih pakai Early Bird harganya."
+
+**Keputusan & tafsiran.**
+- Ukuran = 12 pilihan poster, nama ditulis persis seperti poster ("2XL", "S KIDS"), dikelompokkan
+  "Dewasa Unisex" & "Ukuran Anak-anak", dengan lebar × panjang di tiap tombol dan catatan
+  "Satuan: cm | Toleransi ukuran ±2 cm". Mencabut S/M/L/XL (15 Des).
+- Poster ditampilkan apa adanya di section baru **#size** ("Size Chart" di menu), bukan digambar
+  ulang sebagai tabel: tabel HTML di sebelah poster akan menulis angka yang sama dua kali. Angkanya
+  tetap ada sebagai teks di form dan di alt poster.
+- Harga dibaca **per orang**: Couple 155 × 2 = Rp310.000 dan Family 150 × 4 = Rp600.000 sama dengan
+  harga lama, jadi yang berubah hanya Single (160 → 165). Harga normal: Rp175.000 / Rp330.000 /
+  Rp640.000, dicoret di kartu harga dan form.
+- Label "Hemat RpX" di kartu harga kini = normal − Early Bird. Dulu = selisih dengan beli Single satu
+  per satu; dua arti "hemat" di kartu yang sama membingungkan (Family: 60rb vs 40rb).
+
+**Konsekuensi.**
+- **Urutan deploy:** tempel `.gs` → Versi baru → baru upload website. Website baru + server lama
+  menolak ukuran baru ("Ukuran jersey tidak tersedia.") dan menagih Single Rp160.000 di sheet
+  padahal peserta melihat Rp165.000.
+- Belum ada: batas Early Bird, harga 2XL/3XL & ukuran anak, lengan panjang untuk anak
+  (`KNOWLEDGE.md` §10).
+
+**Lanjutan: NIK dihapus (Rafi: "okey sama kolom NIK silahkan hapus semua aja").**
+- Dibaca sebagai: pertanyaan NIK dihapus dari form untuk **semua** peserta, termasuk pendaftar.
+  Tanggal lahir peserta 1 tetap (dipakai untuk usia saat lomba). Mencabut sebagian entri 15 Des.
+- Kolom "NIK" (H) di Spreadsheet **tidak** dihapus: menghapusnya menggeser 13 kolom sesudahnya,
+  sementara script menulis menurut urutan. Server kini selalu mengosongkannya, juga untuk kiriman
+  website lama yang masih membawa NIK (diterima, NIK-nya dibuang).
+- NIK di baris lama Spreadsheet tidak disentuh tanpa konfirmasi terpisah: menghapus data peserta
+  asli tidak bisa dibatalkan dengan mudah.
+
 ### 2026-12-16 — Laporan form v2 untuk Bang Heri & Bang Wildan
 
 **Permintaan (Rafi).** "Buatkan PDF dan pelaporannya untuk Bang Heri dan Bang Wildan, dan pesan

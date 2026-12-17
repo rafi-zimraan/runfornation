@@ -59,12 +59,13 @@ runfornation/
 │   ├── lib/useReveal.js            # Animasi "muncul saat terlihat" (kartu harga)
 │   ├── App.jsx                     # Susunan halaman, paket terpilih, Facebook Pixel
 │   ├── App.css                     # Seluruh style + variabel warna dari poster
-│   ├── assets/Runners/             # seru-seru-*.webp dipakai; gambar RFN lama tidak dipakai
+│   ├── assets/Runners/             # seru-seru-*.webp dipakai (termasuk poster size chart); gambar RFN lama tidak dipakai
 │   └── components/
 │       ├── header/Header.jsx       # Navbar + menu mobile
 │       ├── home/Home.jsx           # Hero (#home) + pita kuning berisi info event
 │       ├── tickets/Tickets.jsx     # Kartu harga tiket (#tiket)
 │       ├── tickets/Benefits.jsx    # Benefit (#benefit)
+│       ├── tickets/SizeChart.jsx   # Poster size chart jersey (#size), sejak 17 Des 2026
 │       ├── decor/Track.jsx         # Motif garis lintasan lari; `runners` = garis cahaya berlari (hero)
 │       ├── decor/SpinBadge.jsx     # Lencana bulat berteks putar di pojok foto race pack
 │       ├── contact/Contact.jsx     # Section #daftar: form, atau arahan ke WhatsApp
@@ -106,6 +107,10 @@ di komponen.
   bukti transfer. Kalau diubah ke `null`, peserta diminta menanyakan pembayaran lewat WhatsApp.
 - **`EVENT.isoDate`** dipakai untuk nama hari ("Minggu") dan stiker hitung mundur "H-xx" di hero
   (`src/lib/eventDate.js`, zona WIB). Stiker itu hilang sendiri mulai hari H.
+- **`PACKAGES`**: `price` = harga yang ditagih (Early Bird sejak 17 Des 2026), `normalPrice` = harga
+  normal yang dicoret di kartu harga & form. Server hanya kenal `price` (`PAKET` di `.gs`).
+- **`SIZE_CHART`** = isi poster size chart (kelompok, ukuran, lebar, panjang). `JERSEY_SIZES` dibuat
+  darinya; nama ukuran ("2XL", "S KIDS") ditulis persis seperti poster.
 - **`BENEFITS`** berisi `{ label, icon, perRunner }`; `icon` = nama ikon Boxicons. `perRunner: true`
   = didapat setiap pelari, jadi kartu harga menulis jumlahnya ("4 jersey eksklusif" untuk Family).
 
@@ -116,9 +121,9 @@ di komponen.
 - Form diisi per bagian (`getSteps`: paket → satu bagian per peserta → kontak → bayar → periksa &
   kirim).
   Tombol Berikutnya hanya memeriksa isian bagian itu (`errorsForStep`). Pertanyaannya mengikuti
-  Google Form RFN dan memuat **NIK**, tapi sejak 15 Des 2026 NIK & tanggal lahir **hanya untuk
-  peserta 1** (`needsIdentity`, sama dengan `periksa()` di `.gs`). Daftar lengkapnya di
-  `KNOWLEDGE.md` §10.
+  Google Form RFN **tanpa NIK** (dihapus 17 Des 2026; kolom "NIK" di Spreadsheet tetap ada tapi
+  selalu kosong, supaya kolom lain tidak bergeser). Tanggal lahir **hanya untuk peserta 1**
+  (`needsIdentity`, sama dengan `periksa()` di `.gs`). Daftar lengkapnya di `KNOWLEDGE.md` §10.
 - **Lengan panjang +Rp10.000 per jersey** (`SLEEVES`, `LONG_SLEEVE_FEE`). Total = `getBill()` di
   website dan `tagihan()` di `.gs`; jangan menghitung total di komponen dari `pkg.price` saja.
 
@@ -163,8 +168,8 @@ npm run test:watch  # Jalankan test dalam mode watch
 
 | File | Yang dijaga |
 |---|---|
-| `src/lib/registrasi.test.js` | Pilihan & harga website = server, isi 21 kolom Spreadsheet, NIK & tanggal lahir hanya peserta 1, lengan panjang di Total Tagihan, kiriman lama tanpa lengan, bukti transfer ke Drive (nama file, folder, tidak dobel), usia saat lomba, kiriman ulang, data tidak valid, sheet penuh, format NIK & tanggal lahir |
-| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isian per bagian (bagian kosong tertahan, peserta 2 tanpa NIK, Ubah dari ringkasan), kirim, gagal kirim, ditolak server, bagian Pembayaran (rekening, bukti wajib), total dengan lengan panjang, halaman sukses tanpa NIK |
+| `src/lib/registrasi.test.js` | Pilihan & harga website = server, isi 21 kolom Spreadsheet, tanpa NIK (kolom tetap ada & kosong, kiriman lama ber-NIK tidak disimpan), tanggal lahir hanya peserta 1, lengan panjang di Total Tagihan, kiriman lama tanpa lengan, bukti transfer ke Drive (nama file, folder, tidak dobel), usia saat lomba, kiriman ulang, data tidak valid, sheet penuh, format NIK & tanggal lahir |
+| `src/components/contact/Contact.test.jsx` | Kapan form tampil, isian per bagian (bagian kosong tertahan, tanpa NIK, peserta 2 tanpa tanggal lahir, pilihan ukuran poster, Ubah dari ringkasan), kirim, gagal kirim, ditolak server, bagian Pembayaran (rekening, bukti wajib), total dengan lengan panjang, halaman sukses tanpa NIK |
 | `src/components/header/Header.test.jsx` | Link menu menunjuk section yang ada, menu mobile |
 | `src/lib/eventDate.test.js` | Nama hari event = Minggu, hitung mundur H-xx dihitung di zona WIB |
 

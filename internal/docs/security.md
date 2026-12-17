@@ -148,10 +148,11 @@ Website Seru-Seru RUN menerima data pribadi secara langsung, tidak lagi lewat Go
 
 **Yang dikumpulkan** (mengikuti Google Form RFN 2026, permintaan Rafi 3 Des 2026 malam):
 - per peserta: nama, jenis kelamin, ukuran & lengan jersey;
-- **hanya peserta 1 (pendaftar)**: **NIK** dan tanggal lahir (usia saat lomba dihitung server).
-  Sejak 15 Des 2026 peserta ke-2 dst. pada paket Couple/Family tidak lagi ditanya NIK & tanggal
-  lahir (permintaan Rafi), jadi satu pendaftaran menyimpan paling banyak satu NIK. Baris lama
-  sebelum tanggal itu masih berisi NIK semua peserta;
+- **hanya peserta 1 (pendaftar)**: tanggal lahir (usia saat lomba dihitung server).
+- **NIK tidak dikumpulkan lagi sejak 17 Des 2026** (permintaan Rafi). Server mengosongkan kolom NIK
+  walau website versi lama masih mengirimnya. Riwayat: sampai 15 Des 2026 NIK semua peserta,
+  15–17 Des 2026 hanya NIK pendaftar. **Baris lama itu masih berisi NIK**, jadi aturan Kritis di
+  bawah tetap berlaku untuk Spreadsheet ini;
 - per pendaftaran: nomor WhatsApp, email, alamat domisili, nama & nomor kontak darurat beserta
   hubungannya, nama club lari (opsional), centang pernyataan tanggung jawab dan persetujuan data.
 
