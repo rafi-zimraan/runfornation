@@ -368,7 +368,8 @@ deploy ulang.
   pribadi Rafi; Editor = Bang Heri dan akun panitia Fun Run. Email-nya sengaja tidak ditulis di sini.
 - **Data uji 5 Des 2026:** 7 baris "UJI CROSSCHECK …" (kode `SSR-36HVEC`, `SSR-Q7L67K`,
   `SSR-EG5AD7`) **sudah tidak ada** di tab `Peserta` per 16 Des 2026 (yang tersisa hanya pendaftaran
-  asli). 3 file bukti ujinya di folder Drive belum dicek.
+  asli). File bukti ujinya masih di folder Drive: per 17 Des 2026 ada 7 file "UJI …" dari 5 & 9 Des,
+  dan Rafi memutuskan **dibiarkan** (jangan dibuang tanpa diminta).
 - **Keamanan:** yang sudah terpasang dan celah yang belum ditutup ada di `security.md` §10.
 
 **Bentuk form:** meniru Google Form RFN, diisi bagian demi bagian: Paket → Data peserta (satu bagian
@@ -420,8 +421,6 @@ maksimal 1.024 anggota; yang bergabung hanya pendaftar (satu nomor per pendaftar
 | Jam mulai, batas & kuota pendaftaran, batas usia, ketentuan | Tidak ada di poster |
 | Tambahan desain di luar poster: hitung mundur H-xx, nama hari "Minggu", harga per orang + label "Paling hemat" di Family | Dibuat 3 Des 2026 tanpa diminta. Rafi menilai desainnya "overall bagus" tanpa menolak satu pun, tapi belum disetujui secara khusus. Intro 3 langkah sudah diganti form per bagian |
 | Isi baru kartu harga: label "Hemat RpX" dan jumlah jersey/medali/bib per paket | Dibuat 3 Des 2026 malam saat Rafi meminta kartu harga "diperbagus"; belum disetujui secara khusus. Sejak 17 Des 2026 "Hemat" = harga normal − harga Early Bird (dulu: selisih dengan beli Single satu per satu) |
-| Batas Early Bird (tanggal atau kuota) | **Belum ada** (17 Des 2026). Rafi hanya menulis harganya. Saat berakhir: `price` = `normalPrice` di `event.js` **dan** `PAKET` di `.gs` |
-| Harga jersey 2XL/3XL dan ukuran anak, lengan panjang untuk ukuran anak | Belum dikonfirmasi (17 Des 2026). Poster size chart tidak menyebut biaya tambahan, jadi semua ukuran ikut harga paket, dan lengan panjang (+Rp10.000) bisa dipilih untuk semua ukuran |
 
 **Sudah diputuskan Rafi (3 Des 2026, sore):**
 
@@ -430,6 +429,9 @@ maksimal 1.024 anggota; yang bergabung hanya pendaftar (satu nomor per pendaftar
 | Rekening transfer | **BSI 2024232215 a.n. Yahya Organizer**, sama dengan lini A & B |
 | Ukuran jersey | ~~M, L, XL~~ (diganti 15 Des 2026). ~~S, M, L, XL~~ (diganti 17 Des 2026). **Sesuai poster size chart:** XXS–3XL dewasa unisex + S KIDS–XL KIDS |
 | Lengan panjang (15 Des 2026) | Pilihan per pelari, **+Rp10.000 per jersey**, ikut dijumlahkan ke total transfer |
+| Batas Early Bird (17 Des 2026) | **Tidak ada** (Rafi: "ini enggak ada"). Harga Early Bird berlaku sampai Rafi meminta ganti. Saat itu: `price` = `normalPrice` di `event.js` **dan** `PAKET` di `.gs` |
+| Biaya ukuran 2XL/3XL & anak, lengan panjang anak (17 Des 2026) | **Tidak ada biaya tambahan**: semua ukuran ikut harga paket. Lengan panjang (+Rp10.000) **boleh untuk semua ukuran, termasuk anak** (dipastikan ke Rafi: "biarkan seperti sekarang") |
+| NIK di baris lama Spreadsheet (17 Des 2026) | **Dibiarkan.** Hanya pendaftaran baru yang tanpa NIK |
 | NIK & tanggal lahir (15 Des 2026) | ~~Hanya peserta 1~~. Sejak 17 Des 2026 **NIK tidak ditanya siapa pun**; tanggal lahir hanya peserta 1 |
 | Alamat website | ~~Menimpa `runfornation.my.id`~~ (dicabut 9 Des 2026). **Sekarang `seruserurun.my.id`**; `runfornation.my.id` dikembalikan ke website RFN dari `dist-runfornation-2026.zip`. Detail di §7 |
 | Isi & bentuk form (malam) | **Mengikuti Google Form RFN**, termasuk NIK. Mencabut keputusan pagi yang sengaja tidak meminta NIK, alamat, tanggal lahir, dan golongan darah |

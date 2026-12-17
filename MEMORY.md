@@ -50,8 +50,13 @@ Entri terbaru di atas.
 **Tayang 17 Des 2026.** Apps Script Versi 3 09.30 WIB (diuji, baris & file uji dibersihkan), lalu
 website ±09.39 WIB lewat link sesi cPanel dari Rafi: `deploy.zip` → `public_html/seruserurun`,
 ekstrak, zip dibuang, `.htaccess` tidak tersentuh. Bundle live `index-fbc91bcf.js` identik dengan
-build lokal (`cmp`). Masih menunggu jawaban Rafi: hapus NIK di 3 baris lama? buang 7 file uji lama
-(5 & 9 Des) di folder bukti transfer?
+build lokal (`cmp`).
+
+**Jawaban Rafi sesudahnya.** NIK di 3 baris lama: **biarkan**. 7 file uji lama (5 & 9 Des) di folder
+bukti transfer: **biarkan**. Batas Early Bird, biaya tambahan 2XL/3XL & ukuran anak: "ini enggak
+ada" = tidak ada batas, tidak ada biaya tambahan. Karena "enggak ada" untuk lengan panjang anak bisa
+berarti "tidak ada aturan khusus" atau "tidak ada jersey lengan panjang anak", ditanyakan sekali
+lagi: **biarkan seperti sekarang** (anak boleh lengan panjang +Rp10.000). Tidak ada perubahan kode.
 
 ### 2026-12-16 — Laporan form v2 untuk Bang Heri & Bang Wildan
 
