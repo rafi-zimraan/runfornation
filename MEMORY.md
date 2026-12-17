@@ -47,6 +47,12 @@ Entri terbaru di atas.
 - NIK di baris lama Spreadsheet tidak disentuh tanpa konfirmasi terpisah: menghapus data peserta
   asli tidak bisa dibatalkan dengan mudah.
 
+**Tayang 17 Des 2026.** Apps Script Versi 3 09.30 WIB (diuji, baris & file uji dibersihkan), lalu
+website ±09.39 WIB lewat link sesi cPanel dari Rafi: `deploy.zip` → `public_html/seruserurun`,
+ekstrak, zip dibuang, `.htaccess` tidak tersentuh. Bundle live `index-fbc91bcf.js` identik dengan
+build lokal (`cmp`). Masih menunggu jawaban Rafi: hapus NIK di 3 baris lama? buang 7 file uji lama
+(5 & 9 Des) di folder bukti transfer?
+
 ### 2026-12-16 — Laporan form v2 untuk Bang Heri & Bang Wildan
 
 **Permintaan (Rafi).** "Buatkan PDF dan pelaporannya untuk Bang Heri dan Bang Wildan, dan pesan
