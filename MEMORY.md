@@ -58,6 +58,13 @@ ada" = tidak ada batas, tidak ada biaya tambahan. Karena "enggak ada" untuk leng
 berarti "tidak ada aturan khusus" atau "tidak ada jersey lengan panjang anak", ditanyakan sekali
 lagi: **biarkan seperti sekarang** (anak boleh lengan panjang +Rp10.000). Tidak ada perubahan kode.
 
+**Laporan.** `~/Downloads/Laporan Size Chart & Harga Early Bird Seru-Seru RUN - 17 Des 2026.pdf`
+(2 halaman, format laporan 16 Des) + skrip WA `.txt` di folder yang sama, untuk Bang Heri & Bang
+Wildan. Halaman 2 menulis keputusan di atas sebagai "ketentuan yang dipakai", lalu 2 hal yang masih
+menunggu: vendor jersey sanggup 12 ukuran + lengan panjang anak, dan sisa laporan 16 Des (setelan
+grup WA, foto grup, poster 25 April). Pesan WA juga mengingatkan pemeriksa pembayaran bahwa Single
+sebelum 17 Des = Rp160.000.
+
 ### 2026-12-16 — Laporan form v2 untuk Bang Heri & Bang Wildan
 
 **Permintaan (Rafi).** "Buatkan PDF dan pelaporannya untuk Bang Heri dan Bang Wildan, dan pesan

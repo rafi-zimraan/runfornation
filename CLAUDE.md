@@ -280,7 +280,7 @@ Google Form lewat browser otomatis tidak bisa.
 
 Setiap batch pekerjaan yang butuh persetujuan dilaporkan sebagai **PDF A4 1–2 halaman** + skrip
 pesan WhatsApp singkat. Untuk Seru-Seru RUN, laporan juga ditujukan ke **Bang Wildan** (sejak 16 Des
-2026). Contoh terakhir: `~/Downloads/Laporan Formulir Seru-Seru RUN Diperbarui - 16 Des 2026.pdf`
+2026). Contoh terakhir: `~/Downloads/Laporan Size Chart & Harga Early Bird Seru-Seru RUN - 17 Des 2026.pdf`
 (Virtual Run: `Laporan Update Link & Ongkir Virtual Run - 20 Nov 2026.pdf`).
 
 Cara membuatnya (tidak ada library PDF Python di mesin ini):

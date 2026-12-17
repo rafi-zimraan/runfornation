@@ -414,7 +414,7 @@ maksimal 1.024 anggota; yang bergabung hanya pendaftar (satu nomor per pendaftar
 | Petugas pemeriksa bukti transfer & kolom Status Bayar | Belum ditentukan. Ditanyakan ke Bang Heri lewat laporan 5 Des 2026 |
 | Setelan grup WA peserta: Require admin approval On, Add new members Only admins | **Belum** (16 Des 2026). Diminta ke admin grup (Bang Heri / Bang Wildan) lewat laporan 16 Des 2026 |
 | Foto grup WA peserta | Belum dipilih. 3 opsi dikirim di laporan 16 Des 2026, rekomendasi Opsi 1 (magenta resmi) |
-| Jersey ukuran S & lengan panjang di vendor, dan cukupkah +Rp10.000 | Belum dikonfirmasi ke vendor. Ditanyakan lewat laporan 16 Des 2026 |
+| Vendor jersey sanggup 12 ukuran poster (XXS–3XL + 4 ukuran anak) & lengan panjang, termasuk lengan panjang anak, dan harganya tertutup | Belum dikonfirmasi ke vendor. Ditanyakan lewat laporan 16 Des 2026, lalu diperluas ke 12 ukuran di laporan 17 Des 2026 |
 | Poster dengan tanggal 25 April 2027 | Belum ada. Poster yang beredar masih 4 April; website sudah 25 April (16 Des 2026) |
 | ~~NIK hanya dari pendaftar: cukup untuk asuransi peserta / race pack?~~ | Selesai 17 Des 2026: Rafi meminta NIK dihapus dari form untuk semua peserta. Kalau asuransi ternyata butuh NIK, minta manual lewat WA |
 | Teks "Pernyataan Tanggung Jawab Peserta" | Teks asli form RFN tidak tersimpan di repo maupun sheet. Teks sementara ada di `PARTICIPANT_STATEMENT` (`src/config/event.js`): **minta panitia memeriksa** |
